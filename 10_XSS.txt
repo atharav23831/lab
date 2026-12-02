@@ -1,0 +1,701 @@
+# PRACTICAL 10: CROSS-SITE SCRIPTING (XSS)
+
+## 1. AIM
+
+To understand and demonstrate Cross-Site Scripting (XSS) in a controlled environment and study methods to prevent XSS attacks.
+
+## 2. OBJECTIVES
+
+1. Understand Cross-Site Scripting.
+2. Understand how XSS attacks work.
+3. Study different types of XSS.
+4. Demonstrate XSS using a local testing application.
+5. Understand the impact of XSS.
+6. Learn techniques to prevent XSS attacks.
+
+## 3. INTRODUCTION TO XSS
+
+XSS stands for **Cross-Site Scripting**.
+
+It is a web application security vulnerability in which attacker-controlled script content is executed in another user's browser.
+
+XSS generally occurs when a web application handles untrusted input unsafely and displays it as executable content.
+
+JavaScript is commonly involved in XSS attacks.
+
+### Example
+
+Suppose a website contains a comment section.
+
+1. A user submits a comment.
+2. The website stores or displays the comment.
+3. The website does not properly handle the submitted input.
+4. Another user opens the page.
+5. The browser may execute the injected script.
+
+This can affect the security and privacy of website users.
+
+**Important:** XSS primarily targets the user's browser, unlike SQL Injection, which targets database queries.
+
+## 4. HOW XSS WORKS
+
+The basic process is:
+
+1. An attacker provides malicious input to a vulnerable website.
+2. The website processes or stores the input without proper protection.
+3. Another user opens the affected page.
+4. The browser receives unsafe content.
+5. The browser interprets and executes the injected script.
+
+**Basic flow:**
+
+Malicious Input → Vulnerable Web Application → Browser → Script Execution
+
+## 5. TYPES OF XSS
+
+There are three major types of Cross-Site Scripting.
+
+### A. STORED XSS (PERSISTENT XSS)
+
+Stored XSS occurs when malicious content is saved by a web application.
+
+Working:
+
+1. Malicious input is submitted to a website.
+2. The website stores the input in its database.
+3. Another user visits the affected page.
+4. The browser executes the injected script if the output is handled unsafely.
+
+Example: An unsafe comment or product review that stores script content.
+
+Impact: Multiple users may be affected when they visit the affected page.
+
+### B. REFLECTED XSS (NON-PERSISTENT XSS)
+
+Reflected XSS occurs when malicious input is immediately included in a server response without proper protection.
+
+Working:
+
+1. Malicious input is sent through a request.
+2. The website includes the input in its response.
+3. The browser interprets the unsafe response.
+4. The script executes.
+
+Example: An unsafe search page that displays user-provided search text as executable HTML.
+
+Impact: A user may be affected when they open a specially crafted link or submit a vulnerable request.
+
+### C. DOM-BASED XSS
+
+DOM stands for Document Object Model.
+
+DOM-Based XSS occurs when client-side JavaScript handles untrusted data unsafely and inserts it into a web page in a way that causes script execution.
+
+Example: A website reads data from the URL and inserts it into the page using an unsafe DOM operation.
+
+Impact: The vulnerability may occur in browser-side code without the server needing to return the injected content as part of its response.
+
+## 6. REQUIREMENTS
+
+### Hardware
+
+- Windows computer.
+- Internet connection.
+
+### Software
+
+- Docker Desktop.
+- Web browser (Chrome, Edge, Firefox, etc.).
+- OWASP Juice Shop.
+
+### Official download and learning links
+
+1. Docker Desktop: https://www.docker.com/products/docker-desktop/
+2. Docker installation for Windows: https://docs.docker.com/desktop/setup/install/windows-install/
+3. OWASP Juice Shop: https://owasp.org/www-project-juice-shop/
+4. OWASP Juice Shop tutorials: https://owasp.github.io/www-project-juice-shop/
+5. OWASP XSS Prevention Cheat Sheet: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+
+OWASP Juice Shop is an intentionally vulnerable web application developed for cybersecurity education and security testing.
+
+## 7. START THE LOCAL JUICE SHOP APPLICATION
+
+We will run Juice Shop through Docker.
+
+**Important:** The following commands are for Windows Command Prompt (CMD) or PowerShell, not Ubuntu/Linux terminal.
+
+### Step 1: Start Docker Desktop
+
+1. Open the Windows Start menu.
+2. Search for Docker Desktop.
+3. Open Docker Desktop.
+4. Wait until its engine is running.
+
+### Step 2: Open Command Prompt
+
+Press:
+
+`Windows + R`
+
+Type:
+
+`cmd`
+
+Press Enter.
+
+### Step 3: Check Docker installation
+
+Command:
+
+```cmd
+docker --version
+```
+
+Explanation:
+
+- `docker` runs the Docker command-line tool.
+- `--version` displays the installed Docker version.
+
+Expected output (version number may differ):
+
+```text
+Docker version XX.XX.X
+```
+
+### Step 4: Start Juice Shop
+
+Command:
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+```
+
+Explanation:
+
+| Command/Option | Meaning |
+|---|---|
+| `docker` | Runs Docker CLI |
+| `run` | Creates and starts a container |
+| `--rm` | Automatically removes the container after it stops |
+| `-d` | Runs the container in the background |
+| `--name juice-shop` | Assigns the container the name juice-shop |
+| `-p` | Maps a computer port to a container port |
+| `127.0.0.1:3000:3000` | Exposes the application only through localhost port 3000 |
+| `bkimminich/juice-shop` | Specifies the Juice Shop Docker image |
+
+**Why use 127.0.0.1?**
+
+It restricts the published port to your own computer rather than exposing it on all network interfaces.
+
+The first time you run the command, Docker may download the Juice Shop image. Wait until the command completes.
+
+### Step 5: Verify the container
+
+Command:
+
+```cmd
+docker ps
+```
+
+Explanation:
+
+- `docker ps` displays currently running containers.
+- Look for the container named `juice-shop`.
+- Its status should show that it is running.
+
+### Step 6: Open Juice Shop
+
+Open your browser and visit:
+
+```text
+http://127.0.0.1:3000
+```
+
+The OWASP Juice Shop application should open.
+
+**What is 127.0.0.1?**
+
+127.0.0.1 is the loopback IP address. It refers to your own computer.
+
+**What is localhost?**
+
+Localhost is the hostname commonly used to refer to the same computer.
+
+## 8. DEMONSTRATION OF XSS USING JUICE SHOP
+
+### Step 1: Open Juice Shop
+
+Visit:
+
+```text
+http://127.0.0.1:3000
+```
+
+### Step 2: Open the Score Board
+
+Visit:
+
+```text
+http://127.0.0.1:3000/#/score-board
+```
+
+Alternatively, use the application's menu to locate the Score Board.
+
+### Step 3: Find XSS challenges
+
+Look for the following training challenges:
+
+- DOM XSS
+- Reflected XSS
+- Bonus Payload
+
+The exact availability of challenges can depend on the Juice Shop version and configuration.
+
+### Step 4: Understand the challenge
+
+1. Open an XSS-related challenge.
+2. Read its description.
+3. Read the hints provided by the application.
+4. Understand where untrusted input is being handled.
+5. Use the local training environment to study the vulnerability.
+6. Observe the challenge feedback and record the demonstrated XSS type.
+
+### Step 5: Observe the result
+
+The application may provide feedback when a challenge is completed.
+
+The Score Board tracks completed challenges.
+
+**Important:** Do not enable unsafe modes or use unknown payloads. Some Juice Shop challenges are intentionally disabled in containerized environments because they can create risks. You can still study the available safe challenges and their explanations.
+
+## 9. BASIC XSS DEMONSTRATION
+
+The following is a simple educational JavaScript demonstration.
+
+Example payload:
+
+```html
+<script>alert("XSS Demo");</script>
+```
+
+Explanation:
+
+| Part | Meaning |
+|---|---|
+| `<script>` | Defines a script element in HTML |
+| `alert()` | Displays a JavaScript alert dialog |
+| `"XSS Demo"` | Message displayed inside the alert box |
+| `</script>` | Closes the script element |
+
+If a vulnerable application incorrectly interprets untrusted input as executable HTML, script content may execute in the browser.
+
+**How to understand the result:**
+
+- If the browser displays an alert box, JavaScript execution has occurred.
+- If the application displays the payload as ordinary text, it may be handling that particular input safely.
+- A single test does not prove that an entire website is secure.
+
+Use this demonstration only in the local training environment.
+
+## 10. UNDERSTANDING THE DOM
+
+DOM stands for **Document Object Model**.
+
+It represents an HTML document as a tree-like structure of objects.
+
+JavaScript can access and modify the DOM.
+
+### Example
+
+```javascript
+document.getElementById("demo").textContent = "Hello World";
+```
+
+Explanation:
+
+| Code | Meaning |
+|---|---|
+| `document` | Represents the current web page |
+| `getElementById("demo")` | Finds the HTML element with ID demo |
+| `textContent` | Reads or changes the plain text inside an element |
+| `"Hello World"` | New text displayed on the page |
+
+### Difference between textContent and innerHTML
+
+**textContent:**
+
+```javascript
+element.textContent = userInput;
+```
+
+It treats the assigned value as text rather than interpreting it as HTML.
+
+**innerHTML:**
+
+```javascript
+element.innerHTML = userInput;
+```
+
+It parses the assigned value as HTML. Inserting untrusted content this way can create an XSS vulnerability.
+
+Therefore, use `textContent` when you only need to display plain text.
+
+## 11. DIFFERENCE BETWEEN STORED, REFLECTED AND DOM-BASED XSS
+
+| Feature | Stored XSS | Reflected XSS | DOM-Based XSS |
+|---|---|---|---|
+| Other name | Persistent XSS | Non-persistent XSS | DOM XSS |
+| Input handling | Stored by application | Reflected in response | Handled by client-side JavaScript |
+| Common location | Database-backed content | Request and response | Browser-side code |
+| Example | Unsafe comment | Unsafe search result | Unsafe URL data inserted into page |
+| Potential victims | Visitors to affected content | Users who trigger the vulnerable request | Users who open the affected page |
+
+## 12. IMPACT OF XSS
+
+XSS can cause:
+
+1. Unauthorised actions in a user's browser.
+2. Theft of sensitive information accessible to scripts.
+3. Unwanted changes to web page content.
+4. Phishing or misleading content.
+5. Unauthorised actions using a user's active session, depending on application protections.
+6. Damage to user trust and application reputation.
+
+**Important note about cookies:**
+
+HttpOnly cookies help prevent JavaScript from reading those cookies, but they do not prevent every type of XSS impact.
+
+## 13. PREVENTION OF XSS
+
+### A. OUTPUT ENCODING
+
+Convert special characters into safe representations before displaying untrusted data.
+
+This prevents the browser from interpreting ordinary user input as executable HTML or JavaScript.
+
+For example, characters such as `<` and `>` can be encoded when inserted into an HTML text context.
+
+### B. USE textContent
+
+For displaying plain text, use:
+
+```javascript
+element.textContent = userInput;
+```
+
+Avoid inserting untrusted content directly through `innerHTML`.
+
+### C. INPUT VALIDATION
+
+Validate user input according to the expected format and business rules.
+
+For example:
+
+- Email fields should follow an expected email format.
+- Age fields should contain valid numeric values.
+- Username fields should follow the application's allowed character rules.
+
+Input validation is useful but is not a replacement for context-aware output encoding.
+
+### D. CONTENT SECURITY POLICY (CSP)
+
+CSP stands for Content Security Policy.
+
+It is a browser security mechanism controlled through HTTP response headers.
+
+It can restrict which scripts and other resources a browser is allowed to load or execute.
+
+### E. SECURE COOKIE SETTINGS
+
+Use appropriate cookie attributes:
+
+**HttpOnly:**
+Prevents client-side JavaScript from reading the cookie.
+
+**Secure:**
+Restricts cookie transmission to secure HTTPS connections.
+
+**SameSite:**
+Helps control when cookies are sent with cross-site requests.
+
+These settings are useful security protections, but they do not replace proper XSS prevention.
+
+### F. SECURE CODING PRACTICES
+
+1. Avoid unsafe DOM operations.
+2. Encode untrusted output correctly.
+3. Validate input.
+4. Use trusted libraries and frameworks.
+5. Keep software updated.
+6. Apply an appropriate Content Security Policy.
+7. Use safe templating features provided by modern web frameworks.
+
+## 14. SQL INJECTION VS XSS
+
+| SQL Injection | XSS |
+|---|---|
+| Targets database queries | Targets the user's browser |
+| Occurs when unsafe input changes SQL query structure | Occurs when untrusted content is interpreted as executable script |
+| Can expose or modify database information | Can affect users visiting the vulnerable page |
+| Main prevention: Prepared Statements | Main prevention: Context-aware output encoding and safe DOM handling |
+
+## 15. ADVANTAGES OF LEARNING XSS
+
+1. Helps developers understand browser security.
+2. Helps identify unsafe input handling.
+3. Improves secure web development.
+4. Helps security testers assess web applications.
+5. Protects users from malicious script execution.
+
+## 16. PRECAUTIONS
+
+1. Use only authorised testing environments.
+2. Perform demonstrations on local Juice Shop.
+3. Do not test public websites without permission.
+4. Do not collect other users' cookies or personal information.
+5. Do not use real user accounts for testing.
+6. Use safe output handling in real applications.
+7. Do not enable unsafe challenge modes.
+8. Stop the local application after the practical.
+
+## 17. RESULT
+
+Cross-Site Scripting was studied using the local OWASP Juice Shop application. Stored, Reflected and DOM-Based XSS were understood, and prevention techniques such as output encoding, textContent and Content Security Policy were studied.
+
+**Note:** Mention that the practical was successfully demonstrated only if you actually observed the relevant challenge or script-execution result.
+
+## 18. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is XSS?**
+
+Ans: XSS stands for Cross-Site Scripting. It is a web security vulnerability in which attacker-controlled script content executes in another user's browser.
+
+**Q2. What is the main target of XSS?**
+
+Ans: The user's web browser.
+
+**Q3. What is the full form of XSS?**
+
+Ans: Cross-Site Scripting.
+
+**Q4. What language is commonly used in XSS attacks?**
+
+Ans: JavaScript.
+
+**Q5. What are the three main types of XSS?**
+
+Ans: Stored XSS, Reflected XSS and DOM-Based XSS.
+
+**Q6. What is Stored XSS?**
+
+Ans: Stored XSS occurs when malicious content is stored by a website and later executed in the browsers of users who visit the affected page.
+
+**Q7. What is Reflected XSS?**
+
+Ans: Reflected XSS occurs when unsafe user input is immediately reflected in a web page or response and executed by the browser.
+
+**Q8. What is DOM-Based XSS?**
+
+Ans: DOM-Based XSS occurs when client-side JavaScript handles untrusted data unsafely and modifies the DOM in a way that causes script execution.
+
+**Q9. What is DOM?**
+
+Ans: DOM stands for Document Object Model. It represents an HTML document as a tree of objects.
+
+**Q10. What is JavaScript?**
+
+Ans: JavaScript is a programming language commonly used to make web pages interactive.
+
+**Q11. What is alert()?**
+
+Ans: alert() is a JavaScript function that displays a message in a browser dialog box.
+
+**Q12. What is output encoding?**
+
+Ans: Output encoding converts special characters into safe representations so that untrusted content is displayed as data rather than executable code.
+
+**Q13. What is textContent?**
+
+Ans: textContent is a JavaScript property used to read or set the plain text content of an HTML element.
+
+**Q14. Why can innerHTML be dangerous?**
+
+Ans: If untrusted content is inserted into innerHTML without proper sanitisation, it may create an XSS vulnerability.
+
+**Q15. What is CSP?**
+
+Ans: CSP stands for Content Security Policy. It helps control which resources and scripts a browser is allowed to load or execute.
+
+**Q16. What is HttpOnly?**
+
+Ans: HttpOnly is a cookie attribute that prevents JavaScript from reading the cookie.
+
+**Q17. What is the Secure cookie attribute?**
+
+Ans: It restricts the browser to sending the cookie over secure HTTPS connections.
+
+**Q18. What is the difference between Stored and Reflected XSS?**
+
+Ans: Stored XSS saves malicious content in the application, whereas Reflected XSS returns unsafe input in an immediate response.
+
+**Q19. What is the difference between SQL Injection and XSS?**
+
+Ans: SQL Injection targets database queries, whereas XSS targets script execution in a user's browser.
+
+**Q20. What is OWASP Juice Shop?**
+
+Ans: It is an intentionally vulnerable web application used for cybersecurity education and testing.
+
+**Q21. How can XSS be prevented?**
+
+Ans: By using context-aware output encoding, safe DOM operations, input validation and Content Security Policy.
+
+**Q22. Does HttpOnly completely prevent XSS?**
+
+Ans: No. It prevents JavaScript from reading that cookie but does not prevent all other XSS effects.
+
+**Q23. What is a persistent XSS attack?**
+
+Ans: Persistent XSS is another name for Stored XSS.
+
+**Q24. What is a non-persistent XSS attack?**
+
+Ans: It commonly refers to Reflected XSS.
+
+**Q25. Why is XSS dangerous?**
+
+Ans: It can allow malicious scripts to run in a user's browser and affect the user's data, session or interaction with a website.
+
+## 19. STOP THE JUICE SHOP APPLICATION
+
+After completing the practical, stop the local application.
+
+### Step 1: Stop the container
+
+Command:
+
+```cmd
+docker stop juice-shop
+```
+
+Explanation:
+
+- `docker` runs Docker CLI.
+- `stop` stops a running container.
+- `juice-shop` is the name of the container.
+
+### Step 2: Verify
+
+Command:
+
+```cmd
+docker ps
+```
+
+The Juice Shop container should no longer appear in the list of running containers.
+
+Because the container was started using `--rm`, Docker automatically removes it after stopping.
+
+### Step 3: Check all containers (optional)
+
+Command:
+
+```cmd
+docker ps -a
+```
+
+This displays running and stopped containers. The removed Juice Shop container should no longer appear.
+
+## 20. TROUBLESHOOTING
+
+### Problem 1: Docker is not recognised
+
+Error:
+
+```text
+'docker' is not recognized as an internal or external command
+```
+
+Solution:
+
+1. Check whether Docker Desktop is installed.
+2. Open Docker Desktop.
+3. Wait for its engine to start.
+4. Close and reopen CMD.
+5. Run:
+
+```cmd
+docker --version
+```
+
+### Problem 2: Docker engine is not running
+
+Possible error:
+
+```text
+Cannot connect to the Docker daemon
+```
+
+Solution:
+
+1. Open Docker Desktop.
+2. Wait until the engine is running.
+3. Try again:
+
+```cmd
+docker ps
+```
+
+### Problem 3: Port 3000 is already allocated
+
+If another application is using port 3000, use another computer-side port:
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3001:3000 bkimminich/juice-shop
+```
+
+Then open:
+
+```text
+http://127.0.0.1:3001
+```
+
+Here, `3001` is the port on your computer, while `3000` is the port inside the container.
+
+### Problem 4: Container name is already in use
+
+Check all containers:
+
+```cmd
+docker ps -a
+```
+
+If an old Juice Shop container exists, stop it:
+
+```cmd
+docker stop juice-shop
+```
+
+Then run the start command again.
+
+### Problem 5: Juice Shop page is not opening
+
+1. Check Docker Desktop.
+2. Check whether the container is running:
+
+```cmd
+docker ps
+```
+
+3. View its logs:
+
+```cmd
+docker logs juice-shop
+```
+
+4. Wait for the application to finish starting.
+5. Refresh the browser page.
+
+---
+
+**END OF PRACTICAL 10**

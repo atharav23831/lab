@@ -1,0 +1,1048 @@
+# PRACTICAL 13: NETWORK TRAFFIC ANALYSIS USING WIRESHARK
+
+## 1. AIM
+
+To capture and analyse network traffic using Wireshark and understand different network protocols such as TCP, UDP, DNS, ICMP and HTTP.
+
+## 2. OBJECTIVES
+
+1. Understand network traffic analysis.
+2. Understand Wireshark.
+3. Install and configure Wireshark.
+4. Capture network packets.
+5. Analyse different network protocols.
+6. Understand TCP communication.
+7. Apply display filters to identify specific packets.
+
+## 3. INTRODUCTION TO WIRESHARK
+
+Wireshark is a free and open-source network protocol analyser.
+
+It is used to capture and inspect network packets travelling through a network interface.
+
+It helps network administrators and cybersecurity professionals understand network communication and troubleshoot network problems.
+
+Wireshark can analyse protocols such as:
+
+- TCP
+- UDP
+- HTTP
+- HTTPS/TLS
+- DNS
+- ICMP
+- DHCP
+- ARP
+
+Wireshark displays packet information in a readable format.
+
+## 4. WHAT IS NETWORK TRAFFIC?
+
+Network traffic refers to the data transmitted between devices over a network.
+
+Examples:
+
+1. Opening a website.
+2. Sending an email.
+3. Downloading a file.
+4. Watching an online video.
+5. Sending a ping request.
+
+When devices communicate, data is divided into packets.
+
+Each packet contains information such as:
+
+- Source address.
+- Destination address.
+- Protocol.
+- Packet length.
+- Other protocol-specific information.
+
+Wireshark captures and displays these packets for analysis.
+
+## 5. WHAT IS A PACKET?
+
+A packet is a unit of data transmitted over a network.
+
+A typical packet may contain:
+
+1. **Source IP address:** Address of the device sending the packet.
+2. **Destination IP address:** Address of the receiving device.
+3. **Protocol:** Protocol used for communication.
+4. **Header:** Contains control and addressing information.
+5. **Payload:** Contains the data being transmitted.
+
+## 6. INTRODUCTION TO NETWORK PROTOCOLS
+
+### A. TCP
+
+TCP stands for Transmission Control Protocol.
+
+Features:
+
+- Connection-oriented.
+- Reliable data delivery.
+- Uses acknowledgements.
+- Provides ordered data transmission.
+
+Example: Used by many web and file-transfer applications.
+
+### B. UDP
+
+UDP stands for User Datagram Protocol.
+
+Features:
+
+- Connectionless.
+- Lower communication overhead.
+- Does not guarantee delivery.
+- Does not guarantee packet ordering.
+
+Example: Used in DNS queries and real-time communication.
+
+### C. HTTP
+
+HTTP stands for Hypertext Transfer Protocol.
+
+It is used for communication between web browsers and web servers.
+
+HTTP traffic is generally not encrypted by HTTP itself.
+
+### D. HTTPS
+
+HTTPS stands for Hypertext Transfer Protocol Secure.
+
+It uses TLS to protect communication between the browser and server.
+
+Wireshark can show packet metadata and TLS handshake information, but application content is generally encrypted.
+
+### E. DNS
+
+DNS stands for Domain Name System.
+
+It converts domain names into IP addresses.
+
+Example:
+
+`www.google.com` → IP address
+
+### F. ICMP
+
+ICMP stands for Internet Control Message Protocol.
+
+It is used for network diagnostics and error reporting.
+
+Example: The ping command uses ICMP Echo Request and Echo Reply messages when ICMP is used.
+
+## 7. REQUIREMENTS
+
+### Hardware
+
+- Windows computer.
+- Network connection.
+
+### Software
+
+- Wireshark.
+- Npcap.
+- Command Prompt.
+- Web browser.
+
+### Official download links
+
+1. Wireshark: https://www.wireshark.org/download.html
+2. Wireshark installation guide: https://www.wireshark.org/docs/wsug_html_chunked/ChBuildInstallWinInstall.html
+3. Npcap: https://npcap.com/
+
+**Note:** The official Wireshark Windows installer includes the Npcap installer. Npcap is required for live packet capture on Windows. Without it, Wireshark can still open previously saved capture files. 
+
+## 8. INSTALLATION OF WIRESHARK
+
+### Step 1: Open the official website
+
+Visit:
+
+https://www.wireshark.org/download.html
+
+### Step 2: Download Wireshark
+
+Select the Windows installer matching your computer.
+
+For most modern Windows computers, select:
+
+`Windows x64 Installer`
+
+### Step 3: Run the installer
+
+1. Open the downloaded installer.
+2. Follow the installation instructions.
+3. Keep the default installation options unless you have a specific reason to change them.
+
+### Step 4: Install Npcap
+
+During installation, the installer may offer to install Npcap.
+
+1. Keep the Npcap installation option selected.
+2. Follow the Npcap installation instructions.
+3. Complete the installation.
+
+Npcap allows Wireshark to capture live network packets on Windows.
+
+### Step 5: Complete installation
+
+Finish the installation process.
+
+Restart Windows if the installer requests it.
+
+### Step 6: Open Wireshark
+
+Open the Windows Start menu.
+
+Search for:
+
+`Wireshark`
+
+Open the application.
+
+## 9. IDENTIFY THE NETWORK INTERFACE
+
+When Wireshark opens, it displays available network interfaces.
+
+Examples:
+
+- Wi-Fi
+- Ethernet
+- Loopback interface
+- Other available interfaces
+
+Select the interface currently used by your computer.
+
+For example:
+
+If your computer is connected through Wi-Fi, select the Wi-Fi interface.
+
+You may see a small live traffic graph next to each interface.
+
+Choose the correct interface to capture packets travelling through your connection.
+
+### Optional: Identify your network interface using CMD
+
+Open Command Prompt.
+
+Execute:
+
+```cmd
+ipconfig
+```
+
+Explanation:
+
+- `ipconfig` displays the network configuration of your computer.
+- Look for the active Wi-Fi or Ethernet adapter.
+- Note its IPv4 address and Default Gateway.
+
+Example:
+
+```text
+Wireless LAN adapter Wi-Fi:
+
+IPv4 Address. . . . . . . . . . : 192.168.1.10
+Default Gateway . . . . . . . . : 192.168.1.1
+```
+
+These are example values. Your actual IP address and gateway may be different.
+
+## 10. START PACKET CAPTURE
+
+### Step 1
+
+Open Wireshark.
+
+### Step 2
+
+Select the active network interface.
+
+### Step 3
+
+Double-click the interface or click Start.
+
+### Step 4
+
+Wireshark starts capturing packets.
+
+### Step 5
+
+Observe the packet list.
+
+You may see packets appearing continuously.
+
+Each row represents a captured packet.
+
+**Important:** Select the interface that carries your traffic. If you select the wrong interface, the generated packets may not appear.
+
+## 11. GENERATE NETWORK TRAFFIC
+
+We will generate different types of network traffic for analysis.
+
+### A. GENERATE ICMP TRAFFIC
+
+Open Windows Command Prompt.
+
+Execute:
+
+```cmd
+ping -n 4 8.8.8.8
+```
+
+Explanation:
+
+| Command | Meaning |
+|---|---|
+| `ping` | Sends network Echo Request messages |
+| `-n 4` | Sends four requests |
+| `8.8.8.8` | Example public DNS server IP address |
+
+Return to Wireshark.
+
+Apply this display filter:
+
+```text
+icmp
+```
+
+You should be able to observe ICMP packets if the selected interface captures the traffic and the network permits it.
+
+**Alternative:** You can ping your own default gateway using the address shown by `ipconfig`.
+
+Example:
+
+```cmd
+ping -n 4 192.168.1.1
+```
+
+Replace the example address with your actual Default Gateway.
+
+### B. GENERATE DNS TRAFFIC
+
+Open Command Prompt.
+
+Execute:
+
+```cmd
+nslookup example.com
+```
+
+Explanation:
+
+- `nslookup` queries the DNS system.
+- `example.com` is the domain name being resolved.
+
+Wireshark may display DNS query and response packets.
+
+Apply:
+
+```text
+dns
+```
+
+**Note:** DNS results may be cached or use encrypted DNS depending on your system configuration. If no DNS packet appears, try another domain or inspect the active network interface.
+
+### C. GENERATE WEB TRAFFIC
+
+Open a browser and visit:
+
+```text
+https://example.com/
+```
+
+Wireshark will capture network traffic generated by the browser.
+
+You may observe:
+
+- DNS queries.
+- TCP packets.
+- TLS handshake packets.
+- Encrypted application traffic.
+
+Apply:
+
+```text
+tls
+```
+
+to inspect recognised TLS packets.
+
+## 12. UNDERSTANDING THE WIRESHARK INTERFACE
+
+Wireshark mainly contains three important sections.
+
+### A. PACKET LIST PANE
+
+The upper section displays all captured packets.
+
+It commonly shows:
+
+| Field | Meaning |
+|---|---|
+| No. | Packet number |
+| Time | Time when packet was captured |
+| Source | Sender address |
+| Destination | Receiver address |
+| Protocol | Protocol used by the packet |
+| Length | Packet size in bytes |
+| Info | Short description of the packet |
+
+### B. PACKET DETAILS PANE
+
+The middle section displays the detailed structure of the selected packet.
+
+It may show:
+
+- Frame information.
+- Ethernet information.
+- IP information.
+- TCP or UDP information.
+- Application protocol information.
+
+You can expand each section to inspect its fields.
+
+### C. PACKET BYTES PANE
+
+The lower section displays the selected packet's raw bytes in hexadecimal and ASCII formats.
+
+It helps in detailed packet-level analysis.
+
+## 13. USING DISPLAY FILTERS
+
+Display filters help us find specific packets from a large capture.
+
+Enter a filter in the display filter bar and press Enter.
+
+### IMPORTANT WIRESHARK DISPLAY FILTERS
+
+**1. ICMP packets**
+
+```text
+icmp
+```
+
+Displays ICMP traffic.
+
+**2. TCP packets**
+
+```text
+tcp
+```
+
+Displays TCP traffic.
+
+**3. UDP packets**
+
+```text
+udp
+```
+
+Displays UDP traffic.
+
+**4. DNS packets**
+
+```text
+dns
+```
+
+Displays recognised DNS traffic.
+
+**5. HTTP packets**
+
+```text
+http
+```
+
+Displays recognised HTTP traffic.
+
+**6. TLS packets**
+
+```text
+tls
+```
+
+Displays recognised TLS traffic.
+
+**7. Packets involving a particular IP**
+
+```text
+ip.addr == 8.8.8.8
+```
+
+Displays packets where `8.8.8.8` is either the source or destination IP.
+
+**8. Packets involving a particular TCP port**
+
+```text
+tcp.port == 443
+```
+
+Displays TCP packets using port 443.
+
+**9. DNS packets carried over UDP**
+
+```text
+dns && udp
+```
+
+Displays packets that match both conditions.
+
+**10. TCP packets from a particular source**
+
+```text
+ip.src == 192.168.1.10 && tcp
+```
+
+Replace the example IP with the source IP you want to inspect.
+
+**11. TCP SYN packets**
+
+```text
+tcp.flags.syn == 1
+```
+
+Displays TCP packets with the SYN flag set.
+
+**12. Packets sent to a particular destination**
+
+```text
+ip.dst == 8.8.8.8
+```
+
+Displays packets whose destination IP is `8.8.8.8`.
+
+**Important:** These are display filters. They do not stop Wireshark from capturing other packets.
+
+## 14. ANALYSING ICMP PACKETS
+
+### Step 1
+
+Enter the display filter:
+
+```text
+icmp
+```
+
+### Step 2
+
+Press Enter.
+
+### Step 3
+
+Observe the ICMP packets.
+
+Common ICMP packet types include:
+
+**Echo Request:**
+
+A device sends a ping request.
+
+**Echo Reply:**
+
+The destination responds to the ping request.
+
+The ping command generates these packets when communication succeeds.
+
+If there is no reply, the destination may be unavailable or ICMP traffic may be blocked.
+
+## 15. ANALYSING TCP PACKETS
+
+TCP establishes a connection using a process called the **Three-Way Handshake**.
+
+The three steps are:
+
+### STEP 1: SYN
+
+The client sends a SYN packet to request a connection.
+
+### STEP 2: SYN-ACK
+
+The server responds with a SYN-ACK packet.
+
+### STEP 3: ACK
+
+The client sends an ACK packet.
+
+After these steps, the TCP connection is established.
+
+**Basic flow:**
+
+```text
+Client  ---- SYN ---->     Server
+
+Client  <-- SYN-ACK ---    Server
+
+Client  ---- ACK ---->     Server
+```
+
+### How to observe the handshake in Wireshark
+
+1. Start a capture.
+2. Open a browser.
+3. Visit an HTTPS website such as `https://example.com/`.
+4. Stop the capture.
+5. Apply this filter:
+
+```text
+tcp.flags.syn == 1
+```
+
+6. Look for packets with SYN and SYN-ACK flags.
+7. Select a packet and expand the Transmission Control Protocol section.
+
+You may observe:
+
+- Source port.
+- Destination port.
+- Sequence number.
+- Acknowledgement number.
+- TCP flags.
+
+**Note:** The filter may also show SYN-ACK packets because they contain the SYN flag. The ACK flag can be checked in the packet details.
+
+## 16. ANALYSING DNS PACKETS
+
+DNS stands for Domain Name System.
+
+It translates domain names into IP addresses.
+
+Example:
+
+```text
+example.com → IP address
+```
+
+To observe DNS packets:
+
+### Step 1
+
+Start a capture.
+
+### Step 2
+
+Execute:
+
+```cmd
+nslookup example.com
+```
+
+### Step 3
+
+Apply the filter:
+
+```text
+dns
+```
+
+### Step 4
+
+Select a DNS query packet.
+
+### Step 5
+
+Expand the Domain Name System section in Packet Details.
+
+Observe:
+
+- Query name.
+- Query type.
+- Response information, if available.
+
+DNS commonly uses UDP port 53, although it can also use TCP.
+
+## 17. ANALYSING HTTPS / TLS TRAFFIC
+
+HTTPS protects communication using TLS.
+
+When a browser connects to an HTTPS website, it performs a TLS handshake.
+
+Wireshark can show information such as:
+
+- Client Hello.
+- Server Hello.
+- Certificate-related handshake information, depending on the TLS version.
+- Encrypted application data.
+
+Apply the filter:
+
+```text
+tls
+```
+
+**Important:**
+
+HTTPS encrypts application data.
+
+Wireshark generally cannot display actual webpage contents or passwords as readable plaintext from an ordinary encrypted capture.
+
+It can still show metadata such as IP addresses, ports, packet sizes, timing and some handshake information.
+
+## 18. STOP PACKET CAPTURE
+
+After generating sufficient traffic:
+
+### Step 1
+
+Return to Wireshark.
+
+### Step 2
+
+Click the red Stop button.
+
+### Step 3
+
+The packet capture stops.
+
+### Step 4
+
+You can now inspect captured packets without new packets being added.
+
+## 19. SAVE THE PACKET CAPTURE
+
+### Step 1
+
+Click File.
+
+### Step 2
+
+Select Save As.
+
+### Step 3
+
+Choose a folder.
+
+### Step 4
+
+Enter a filename:
+
+```text
+network_capture.pcapng
+```
+
+### Step 5
+
+Click Save.
+
+Explanation:
+
+`.pcapng` is a packet capture file format used by Wireshark.
+
+The saved file can be opened later for further analysis.
+
+**Important:** Packet captures may contain sensitive network information. Store them securely and do not share them publicly without checking their contents.
+
+## 20. DIFFERENCE BETWEEN CAPTURE FILTER AND DISPLAY FILTER
+
+### Capture Filter
+
+- Applied before or during packet capture.
+- Controls which packets are captured.
+- Helps reduce the size of the capture.
+- Uses capture-filter syntax.
+
+Example:
+
+```text
+icmp
+```
+
+### Display Filter
+
+- Applied after packets have been captured.
+- Controls which captured packets are shown.
+- Does not delete hidden packets from the capture.
+- Uses Wireshark display-filter syntax.
+
+Example:
+
+```text
+icmp
+```
+
+**Important:** Although the example `icmp` is valid in both filter types, their syntax is not always the same.
+
+## 21. ADVANTAGES OF WIRESHARK
+
+1. Free and open-source.
+2. Supports many network protocols.
+3. Provides detailed packet information.
+4. Helps troubleshoot network problems.
+5. Supports display and capture filters.
+6. Helps analyse suspicious network traffic.
+7. Supports saving and reviewing packet captures.
+
+## 22. LIMITATIONS OF WIRESHARK
+
+1. Requires knowledge of network protocols.
+2. Large captures can be difficult to analyse.
+3. Encrypted traffic generally cannot be read as plaintext.
+4. It does not automatically prevent network attacks.
+5. Capture visibility depends on the network interface and network configuration.
+6. Incorrect filters may hide relevant packets from the display.
+
+## 23. APPLICATIONS OF WIRESHARK
+
+1. Network troubleshooting.
+2. Network protocol analysis.
+3. Cybersecurity investigations.
+4. Identifying communication problems.
+5. Studying TCP connections.
+6. Analysing DNS requests.
+7. Monitoring authorised network traffic.
+
+## 24. PRECAUTIONS
+
+1. Capture only traffic you are authorised to inspect.
+2. Do not capture other people's private communications without permission.
+3. Select the correct network interface.
+4. Use appropriate display filters.
+5. Store packet capture files securely.
+6. Remember that encrypted application data is generally not readable without authorised decryption access.
+7. Stop packet capture after completing the experiment.
+
+## 25. RESULT
+
+Network traffic was captured and analysed using Wireshark. Different protocols such as TCP, UDP, DNS and ICMP were studied using display filters. The TCP Three-Way Handshake and basic DNS communication were also examined.
+
+**Note:** Claim successful capture and analysis only after you have actually observed the relevant packets.
+
+## 26. TROUBLESHOOTING
+
+### Problem 1: No network interfaces are displayed
+
+Possible reason:
+
+Npcap may not be installed correctly.
+
+Solution:
+
+1. Close Wireshark.
+2. Check whether Npcap is installed in Windows Apps or Programs.
+3. If it is missing, rerun the official Wireshark installer and install Npcap.
+4. Restart Windows if requested.
+5. Open Wireshark again.
+
+### Problem 2: Wireshark is not capturing packets
+
+Solution:
+
+1. Check that the correct network interface is selected.
+2. Check that your computer has an active network connection.
+3. Confirm that Npcap is installed.
+4. Try running Wireshark with appropriate permissions.
+5. Restart Wireshark.
+
+### Problem 3: ICMP packets are not visible
+
+Possible reasons:
+
+- The network blocks ping requests.
+- The selected interface is incorrect.
+- The destination does not respond.
+- The filter is incorrect.
+
+Try pinging your own default gateway.
+
+### Problem 4: DNS packets are not visible
+
+Solution:
+
+1. Start the capture before running `nslookup`.
+2. Run:
+
+```cmd
+nslookup example.com
+```
+
+3. Apply:
+
+```text
+dns
+```
+
+4. Try another domain if the response is cached or encrypted DNS is being used.
+
+### Problem 5: HTTP packets are not visible
+
+Modern websites commonly use HTTPS instead of HTTP.
+
+Try visiting:
+
+```text
+https://example.com/
+```
+
+Then apply:
+
+```text
+tls
+```
+
+You should be able to inspect recognised TLS traffic if it is captured on the selected interface.
+
+### Problem 6: Display filter shows no packets
+
+1. Check the spelling of the filter.
+2. Confirm that the relevant packets were captured.
+3. Clear the filter and inspect the complete packet list.
+4. Generate the traffic again if necessary.
+
+## 27. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is Wireshark?**
+
+Ans: Wireshark is a free and open-source network protocol analyser used to capture and inspect network packets.
+
+**Q2. What is network traffic?**
+
+Ans: Network traffic is the data transmitted between devices over a network.
+
+**Q3. What is a packet?**
+
+Ans: A packet is a unit of data transmitted over a network.
+
+**Q4. What is packet analysis?**
+
+Ans: Packet analysis is the process of inspecting network packets to understand communication and identify possible problems.
+
+**Q5. What is TCP?**
+
+Ans: TCP stands for Transmission Control Protocol. It is a reliable, connection-oriented transport protocol.
+
+**Q6. What is UDP?**
+
+Ans: UDP stands for User Datagram Protocol. It is a connectionless transport protocol with lower overhead.
+
+**Q7. What is the difference between TCP and UDP?**
+
+Ans: TCP provides reliable, ordered delivery, whereas UDP does not guarantee delivery or packet ordering.
+
+**Q8. What is DNS?**
+
+Ans: DNS stands for Domain Name System. It translates domain names into IP addresses.
+
+**Q9. What is ICMP?**
+
+Ans: ICMP stands for Internet Control Message Protocol. It is used for network diagnostics and error reporting.
+
+**Q10. What is HTTP?**
+
+Ans: HTTP stands for Hypertext Transfer Protocol. It is used for communication between browsers and web servers.
+
+**Q11. What is HTTPS?**
+
+Ans: HTTPS is HTTP protected using TLS encryption.
+
+**Q12. What is Npcap?**
+
+Ans: Npcap is a packet-capture library that allows Wireshark to capture network packets on Windows.
+
+**Q13. What are the three main panes in Wireshark?**
+
+Ans: Packet List, Packet Details and Packet Bytes.
+
+**Q14. What is a display filter?**
+
+Ans: A display filter is used to show selected packets from an existing capture.
+
+**Q15. What is a capture filter?**
+
+Ans: A capture filter controls which packets are captured in the first place.
+
+**Q16. What is the difference between capture and display filters?**
+
+Ans: Capture filters decide which packets are recorded, while display filters decide which recorded packets are displayed.
+
+**Q17. Which filter displays ICMP packets?**
+
+Ans: `icmp`
+
+**Q18. Which filter displays TCP packets?**
+
+Ans: `tcp`
+
+**Q19. Which filter displays DNS packets?**
+
+Ans: `dns`
+
+**Q20. Which filter displays UDP packets?**
+
+Ans: `udp`
+
+**Q21. What is the TCP Three-Way Handshake?**
+
+Ans: It is the process of establishing a TCP connection using SYN, SYN-ACK and ACK packets.
+
+**Q22. What is a SYN packet?**
+
+Ans: SYN is a TCP flag used to initiate a connection.
+
+**Q23. What is a SYN-ACK packet?**
+
+Ans: SYN-ACK is the server's response acknowledging the connection request and synchronising sequence numbers.
+
+**Q24. What is an ACK packet?**
+
+Ans: ACK is a TCP flag used to acknowledge received data or connection information.
+
+**Q25. Can Wireshark read HTTPS passwords directly?**
+
+Ans: Generally no. HTTPS encrypts application data, so passwords and other protected content are not normally visible as plaintext in an ordinary packet capture.
+
+**Q26. What is a PCAP file?**
+
+Ans: PCAP is a packet capture file format used to store captured network traffic. Wireshark also commonly uses the PCAPNG format.
+
+**Q27. Does Wireshark block network attacks?**
+
+Ans: No. Wireshark is a packet analysis tool. It captures and analyses traffic but does not automatically block attacks.
+
+**Q28. What is the purpose of nslookup?**
+
+Ans: It queries DNS to obtain information about domain names.
+
+**Q29. What is the purpose of ping?**
+
+Ans: It tests network reachability using ICMP Echo Request and Echo Reply messages.
+
+**Q30. What is the purpose of saving a packet capture?**
+
+Ans: It allows captured network traffic to be reviewed and analysed later.
+
+---
+
+## 28. QUICK REVISION BEFORE THE EXAM
+
+| Protocol / Filter | Purpose |
+|---|---|
+| TCP | Reliable, connection-oriented communication |
+| UDP | Connectionless communication |
+| DNS | Resolves domain names |
+| ICMP | Network diagnostics |
+| HTTP | Web communication |
+| HTTPS | Encrypted web communication |
+| `icmp` | Displays ICMP packets |
+| `tcp` | Displays TCP packets |
+| `udp` | Displays UDP packets |
+| `dns` | Displays DNS packets |
+| `tls` | Displays TLS packets |
+| `tcp.port == 443` | Displays TCP packets using port 443 |
+| `ip.addr == 8.8.8.8` | Displays packets involving the specified IP |
+
+**Remember these five points:**
+
+1. Wireshark = Network packet analyser.
+2. Npcap = Enables live packet capture on Windows.
+3. TCP handshake = SYN → SYN-ACK → ACK.
+4. DNS = Domain name to IP address resolution.
+5. Display filter = Filters packets shown, not packets originally captured.
+
+---
+
+END OF PRACTICAL 13
+
+END OF CYBER SECURITY PRACTICALS

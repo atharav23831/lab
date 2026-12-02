@@ -1,0 +1,935 @@
+# PRACTICAL 6: INTRUSION DETECTION USING SNORT
+
+---
+
+## 1. AIM
+
+To install and configure Snort, an Intrusion Detection System (IDS), and detect suspicious network traffic using predefined rules.
+
+## 2. OBJECTIVES
+
+1. Understand the concept of Intrusion Detection Systems.
+2. Understand how Snort monitors network traffic.
+3. Install and configure Snort on Windows.
+4. Create a custom Snort detection rule.
+5. Generate network traffic and observe Snort alerts.
+
+## 3. INTRODUCTION TO SNORT
+
+Snort is an open-source network intrusion detection and prevention tool.
+
+It monitors network packets and checks them against predefined security rules.
+
+If network traffic matches a rule, Snort generates an alert.
+
+Example:
+- A computer sends an ICMP ping request.
+- Snort monitors the packet.
+- A matching rule detects the ICMP packet.
+- Snort displays an alert.
+
+Snort is commonly used by network administrators and cybersecurity professionals to monitor network activity.
+
+## 4. WHAT IS IDS?
+
+IDS stands for Intrusion Detection System.
+
+It monitors network traffic or system activity to identify suspicious behaviour.
+
+When suspicious activity is detected, it generates an alert.
+
+### Types of IDS
+
+**1. NIDS – Network Intrusion Detection System**
+- Monitors network traffic.
+- Example: Snort.
+
+**2. HIDS – Host Intrusion Detection System**
+- Monitors activity on an individual computer.
+- Example: Host-based security monitoring software.
+
+### IDS vs IPS
+
+**IDS:**
+- Detects suspicious activity.
+- Generates alerts.
+- Normally does not block traffic.
+
+**IPS:**
+- Detects suspicious activity.
+- Can automatically block or prevent malicious traffic.
+
+For this practical, Snort will be used in IDS mode. It will detect packets and display alerts, not block them.
+
+## 5. HOW SNORT WORKS
+
+Snort works in the following steps:
+
+1. Captures network packets using a network interface.
+2. Analyses packet information.
+3. Compares packets with configured detection rules.
+4. If a packet matches a rule, Snort generates an alert.
+5. The alert is displayed on the screen or saved in a log.
+
+### Basic flow
+
+Network Traffic → Packet Capture → Rule Checking → Alert Generation
+
+## 6. REQUIREMENTS
+
+### Hardware
+- Windows computer.
+- Internet connection.
+- Network interface such as Wi-Fi or Ethernet.
+
+### Software
+- Snort 2.9.20 for Windows.
+- Npcap.
+- Windows Command Prompt.
+- Notepad.
+
+### Why do we need Npcap?
+
+Npcap is a packet-capture library that allows Snort to capture network packets from the network interface.
+
+Without a working packet-capture driver, Snort may not be able to monitor network traffic.
+
+## 7. OFFICIAL INSTALLATION LINKS
+
+Download the required software from these official websites.
+
+**1. Snort official downloads:**
+
+https://www.snort.org/downloads
+
+Choose:
+- Snort 2
+- Binaries
+- Snort_2_9_20_Installer.x64.exe
+
+**2. Npcap official download:**
+
+https://npcap.com/#download
+
+**3. Npcap installation guide:**
+
+https://npcap.com/guide/npcap-users-guide.html
+
+**4. Snort official documentation:**
+
+https://www.snort.org/resources
+
+**Important version information:**
+
+Snort 2 and Snort 3 have different configuration formats and command options. This practical uses Snort 2.9.20 because the Windows installer and commands used here match that version.
+
+Do not mix Snort 3 configuration instructions with this Snort 2 practical.
+
+## 8. INSTALLATION OF SNORT
+
+### STEP 1: DOWNLOAD SNORT
+
+1. Open the official website:
+
+   https://www.snort.org/downloads
+
+2. Find the Snort 2 section.
+3. Find the Binaries section.
+4. Download:
+
+```text
+Snort_2_9_20_Installer.x64.exe
+```
+
+5. Save the installer in your Downloads folder.
+
+### STEP 2: INSTALL NPCAP
+
+1. Open:
+
+   https://npcap.com/#download
+
+2. Download the Windows installer.
+3. Run the downloaded installer.
+4. Accept the licence agreement.
+5. If your Snort installation requires WinPcap API compatibility, enable:
+
+```text
+Install Npcap in WinPcap API-compatible Mode
+```
+
+6. Complete the installation.
+7. Restart Windows if requested.
+
+Purpose:
+
+Npcap provides the packet-capture functionality required by Snort to monitor network interfaces.
+
+### STEP 3: INSTALL SNORT
+
+1. Open the downloaded Snort installer.
+2. Run it as administrator if required.
+3. Follow the installation wizard.
+4. Complete the installation.
+5. Note the installation directory.
+
+A typical installation directory may be:
+
+```text
+C:\Snort
+```
+
+The actual directory may be different depending on the installer.
+
+### STEP 4: OPEN COMMAND PROMPT AS ADMINISTRATOR
+
+1. Open the Windows Start menu.
+2. Search for CMD.
+3. Right-click Command Prompt.
+4. Select Run as administrator.
+
+### STEP 5: NAVIGATE TO THE SNORT BIN DIRECTORY
+
+If Snort is installed in C:\Snort, execute:
+
+```cmd
+cd /d C:\Snort\bin
+```
+
+Explanation:
+- `cd`: Changes the current directory.
+- `/d`: Allows changing both the drive and directory.
+- `C:\Snort\bin`: Example location containing snort.exe.
+
+If Snort is installed elsewhere, use the actual installation path.
+
+## 9. VERIFY SNORT INSTALLATION
+
+Execute:
+
+```cmd
+snort -V
+```
+
+Explanation:
+- `snort`: Runs the Snort program.
+- `-V`: Displays the installed Snort version.
+
+Expected result:
+
+Snort version information should appear, showing the installed version.
+
+For this practical, it should identify Snort 2.9.20.
+
+If Windows says:
+
+```text
+'snort' is not recognized as an internal or external command
+```
+
+Reason:
+
+Windows cannot find the Snort executable.
+
+Solution:
+
+Navigate to the folder containing snort.exe:
+
+```cmd
+cd /d C:\Snort\bin
+```
+
+Then run:
+
+```cmd
+snort.exe -V
+```
+
+## 10. IDENTIFY NETWORK INTERFACES
+
+Execute:
+
+```cmd
+snort -W
+```
+
+Purpose:
+
+Displays the network interfaces available to Snort.
+
+Example output may show:
+- Interface 1 – Wi-Fi
+- Interface 2 – Ethernet
+- Other available network interfaces
+
+The interface numbers depend on your computer.
+
+**Important:** Do not blindly use interface number 1. Find the number corresponding to the network interface that is actually connected to your network.
+
+For example, if Wi-Fi is listed as interface 2, use `-i 2` in the next steps.
+
+## 11. CREATE A CUSTOM DETECTION RULE
+
+### STEP 1: OPEN THE SNORT INSTALLATION DIRECTORY
+
+Example:
+
+```text
+C:\Snort
+```
+
+### STEP 2: CREATE A RULES FOLDER
+
+If the folder does not already exist, open CMD as administrator and execute:
+
+```cmd
+mkdir C:\Snort\rules
+```
+
+Purpose:
+
+Creates a folder to store custom Snort detection rules.
+
+If the folder already exists, continue.
+
+### STEP 3: CREATE THE RULE FILE
+
+Execute:
+
+```cmd
+notepad C:\Snort\rules\local.rules
+```
+
+Notepad will open.
+
+If it asks whether to create a new file, select Yes.
+
+### STEP 4: ENTER THE CUSTOM RULE
+
+Paste the following rule:
+
+```text
+alert icmp any any -> any any (msg:"LAB ICMP packet detected"; sid:1000001; rev:1;)
+```
+
+Save the file.
+
+Full file path:
+
+```text
+C:\Snort\rules\local.rules
+```
+
+### EXPLANATION OF THE RULE
+
+**alert**
+
+Tells Snort to generate an alert when the rule matches.
+
+**icmp**
+
+Specifies the protocol to detect. ICMP is commonly used by ping.
+
+**any**
+
+Matches any source IP address.
+
+**any**
+
+Matches any source port. ICMP does not use TCP or UDP ports, so this field is not used as a transport port.
+
+**->**
+
+Indicates the direction of traffic matching the rule.
+
+**any**
+
+Matches any destination IP address.
+
+**any**
+
+Matches any destination port. Again, ICMP does not use TCP or UDP ports.
+
+**msg**
+
+Specifies the alert message.
+
+**sid**
+
+Signature ID. It uniquely identifies the rule. Local rules commonly use IDs of 1000000 or higher.
+
+**rev**
+
+Revision number of the rule.
+
+The complete rule tells Snort to generate an alert when it detects an ICMP packet.
+
+## 12. CREATE A BASIC CONFIGURATION FILE
+
+### STEP 1: OPEN THE SNORT ETC FOLDER
+
+Example:
+
+```text
+C:\Snort\etc
+```
+
+### STEP 2: CREATE A FILE
+
+Open CMD and execute:
+
+```cmd
+notepad C:\Snort\etc\snort_lab.conf
+```
+
+If Notepad asks whether to create a new file, select Yes.
+
+### STEP 3: ADD THE CONFIGURATION
+
+Enter:
+
+```text
+var HOME_NET any
+var EXTERNAL_NET any
+include C:/Snort/rules/local.rules
+```
+
+### STEP 4: SAVE THE FILE
+
+Save it as:
+
+```text
+C:\Snort\etc\snort_lab.conf
+```
+
+Make sure the filename is not accidentally saved as:
+
+```text
+snort_lab.conf.txt
+```
+
+### EXPLANATION
+
+**var HOME_NET any**
+
+Defines the monitored home network variable. Here, any address is accepted for this simple demonstration.
+
+**var EXTERNAL_NET any**
+
+Defines the external network variable.
+
+**include**
+
+Loads the custom rules file into Snort.
+
+Important:
+
+This is a minimal lab configuration for a basic rule test. Some Snort packages require additional configuration or preprocessor settings.
+
+If the configuration test reports missing files or components, use the configuration structure supplied with your installed Snort package and add the local.rules include to it.
+
+Do not overwrite the original configuration file without keeping a backup.
+
+## 13. TEST THE CONFIGURATION
+
+Execute:
+
+```cmd
+snort -T -c C:\Snort\etc\snort_lab.conf
+```
+
+Explanation:
+
+**-T**
+
+Tests the Snort configuration without starting normal packet monitoring.
+
+**-c**
+
+Specifies the configuration file to use.
+
+Expected result:
+
+Snort should report that the configuration was successfully validated.
+
+If errors appear, check:
+
+1. The configuration file path.
+2. The local.rules file path.
+3. Whether the rule file was saved with the correct name.
+4. Whether the installed Snort version supports the configuration syntax.
+5. Whether required configuration files from the installation are present.
+
+## 14. RUN SNORT IN IDS MODE
+
+Open Command Prompt as Administrator.
+
+Navigate to the Snort bin directory:
+
+```cmd
+cd /d C:\Snort\bin
+```
+
+Start Snort:
+
+```cmd
+snort -i 1 -c C:\Snort\etc\snort_lab.conf -A console -q
+```
+
+Replace `1` with the interface number identified using `snort -W`.
+
+### EXPLANATION
+
+**-i 1**
+
+Selects network interface number 1. Replace it with your actual interface number.
+
+**-c**
+
+Specifies the configuration file.
+
+**-A console**
+
+Displays alerts in the Command Prompt window.
+
+**-q**
+
+Runs Snort quietly, reducing unnecessary startup information.
+
+Snort will now monitor the selected interface.
+
+Keep this Command Prompt window open.
+
+## 15. GENERATE TEST NETWORK TRAFFIC
+
+Open a SECOND Command Prompt window.
+
+Find your default gateway:
+
+```cmd
+ipconfig
+```
+
+Look for the Default Gateway under your active Wi-Fi or Ethernet adapter.
+
+Example:
+
+```text
+Default Gateway: 192.168.1.1
+```
+
+Now execute:
+
+```cmd
+ping -n 4 192.168.1.1
+```
+
+Replace the example address with your actual default gateway.
+
+### EXPLANATION
+
+**ping**
+
+Sends ICMP Echo Request packets to another device.
+
+**-n 4**
+
+Sends exactly four ping requests.
+
+**192.168.1.1**
+
+Example gateway address.
+
+The ping command generates ICMP network traffic that Snort can inspect.
+
+Use only your own computer and network for this experiment.
+
+## 16. OBSERVE THE SNORT ALERT
+
+Return to the first Command Prompt window where Snort is running.
+
+If the selected interface captures the ping packets and the rule matches, Snort should display an alert similar to:
+
+```text
+[**] [1:1000001:1] LAB ICMP packet detected [**]
+```
+
+The exact output format may vary by Snort version.
+
+### EXPLANATION
+
+**1:1000001:1**
+
+- 1 – Generator ID.
+- 1000001 – Signature ID.
+- 1 – Rule revision number.
+
+**LAB ICMP packet detected**
+
+This is the message written in the `msg` field of the custom rule.
+
+If no alert appears:
+
+1. Confirm that the correct network interface is selected.
+2. Check that the ping command is producing traffic.
+3. Confirm that the configuration test succeeded.
+4. Confirm that the local.rules file is included.
+5. Check whether the interface is capturing the traffic you generated.
+
+Stop Snort by pressing:
+
+```text
+CTRL + C
+```
+
+## 17. IMPORTANT SNORT COMMANDS
+
+### 1. Check version
+
+```cmd
+snort -V
+```
+
+Displays the installed Snort version.
+
+### 2. List network interfaces
+
+```cmd
+snort -W
+```
+
+Displays available network interfaces.
+
+### 3. Test configuration
+
+```cmd
+snort -T -c C:\Snort\etc\snort_lab.conf
+```
+
+Tests the configuration file.
+
+### 4. Run Snort on an interface
+
+```cmd
+snort -i 1 -c C:\Snort\etc\snort_lab.conf -A console -q
+```
+
+Starts Snort in IDS monitoring mode.
+
+Replace 1 with your actual interface number.
+
+### 5. Generate ICMP traffic
+
+```cmd
+ping -n 4 192.168.1.1
+```
+
+Sends four ping requests to the example gateway.
+
+### 6. Stop Snort
+
+```text
+CTRL + C
+```
+
+Stops the running Snort process.
+
+## 18. ADVANTAGES OF SNORT
+
+1. Open-source security tool.
+2. Detects suspicious network traffic.
+3. Supports custom detection rules.
+4. Provides real-time alerts.
+5. Useful for network security monitoring.
+6. Helps identify possible attacks and unusual traffic.
+
+## 19. LIMITATIONS OF SNORT
+
+1. IDS mode detects threats but does not automatically block them.
+2. Incorrect rules may generate false alerts.
+3. Encrypted application data cannot generally be inspected as readable plaintext without additional visibility.
+4. High network traffic can require significant processing resources.
+5. Proper configuration and rule maintenance are necessary.
+
+## 20. APPLICATIONS OF SNORT
+
+1. Network intrusion detection.
+2. Monitoring network traffic.
+3. Detecting suspicious packets.
+4. Security monitoring in organisations.
+5. Analysing possible network attacks.
+6. Testing network security rules in a lab.
+
+## 21. COMMON ERRORS AND SOLUTIONS
+
+### ERROR 1: Snort is not recognized
+
+Reason:
+
+Windows cannot locate the Snort executable.
+
+Solution:
+
+Navigate to the Snort bin folder:
+
+```cmd
+cd /d C:\Snort\bin
+```
+
+Then execute:
+
+```cmd
+snort.exe -V
+```
+
+### ERROR 2: No network interfaces are displayed
+
+Reason:
+- Npcap is not installed properly.
+- Npcap service is not working.
+- The packet-capture driver is unavailable.
+
+Solution:
+
+1. Verify Npcap installation.
+2. Check the Npcap compatibility option if required.
+3. Restart Windows if necessary.
+4. Execute:
+
+```cmd
+snort -W
+```
+
+### ERROR 3: Configuration file not found
+
+Reason:
+
+The configuration file path is incorrect.
+
+Solution:
+
+Check:
+
+```text
+C:\Snort\etc\snort_lab.conf
+```
+
+### ERROR 4: Rule file not found
+
+Reason:
+
+The local.rules file is missing or the path is incorrect.
+
+Solution:
+
+Check:
+
+```text
+C:\Snort\rules\local.rules
+```
+
+Also verify the include line in snort_lab.conf.
+
+### ERROR 5: Configuration test fails
+
+Reason:
+- Incorrect configuration syntax.
+- Missing configuration files.
+- Incorrect rule path.
+- Incompatible Snort version.
+
+Solution:
+
+Check the error message and verify that you are using Snort 2 commands and configuration files.
+
+### ERROR 6: No alerts appear
+
+Possible reasons:
+- Wrong network interface selected.
+- Ping traffic is not reaching the selected capture interface.
+- Rule file is not included.
+- Configuration is not loaded.
+- Npcap cannot capture packets.
+
+Solution:
+
+1. Execute `snort -W`.
+2. Select the active interface.
+3. Execute `snort -T -c C:\Snort\etc\snort_lab.conf`.
+4. Start Snort again.
+5. Generate ping traffic in another CMD window.
+
+## 22. PRECAUTIONS
+
+1. Use Snort only on your own computer or an authorised network.
+2. Do not monitor networks without permission.
+3. Use the correct network interface.
+4. Check the configuration before starting Snort.
+5. Do not assume an alert means an attack has occurred; investigate the traffic.
+6. Do not use a simple demonstration rule as a complete production security policy.
+
+## 23. RESULT
+
+Snort was configured as a Network Intrusion Detection System. A custom ICMP detection rule was created and tested. Network traffic was generated using the ping command, and Snort was used to detect matching packets and generate alerts.
+
+Note:
+
+Write that alerts were successfully generated only after you have actually observed them in the Snort window.
+
+## 24. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is Snort?**
+
+Ans: Snort is an open-source network intrusion detection and prevention tool used to monitor network traffic and detect suspicious activities.
+
+**Q2. What is IDS?**
+
+Ans: IDS stands for Intrusion Detection System. It monitors activity and generates alerts when suspicious behaviour is detected.
+
+**Q3. What is IPS?**
+
+Ans: IPS stands for Intrusion Prevention System. It detects suspicious activity and can take action to block it.
+
+**Q4. What is the difference between IDS and IPS?**
+
+Ans: IDS detects and alerts, whereas IPS can detect and prevent or block malicious traffic.
+
+**Q5. What is NIDS?**
+
+Ans: Network Intrusion Detection System. It monitors network traffic.
+
+**Q6. What is HIDS?**
+
+Ans: Host Intrusion Detection System. It monitors activity on an individual computer.
+
+**Q7. What is a Snort rule?**
+
+Ans: A Snort rule is a set of conditions used to identify particular network traffic or suspicious activity.
+
+**Q8. What is Npcap?**
+
+Ans: Npcap is a packet-capture library that allows applications such as Snort to capture network packets.
+
+**Q9. What is ICMP?**
+
+Ans: ICMP stands for Internet Control Message Protocol. It is used for network diagnostics and error reporting.
+
+**Q10. Which command checks the Snort version?**
+
+Ans:
+
+```cmd
+snort -V
+```
+
+**Q11. Which command displays network interfaces?**
+
+Ans:
+
+```cmd
+snort -W
+```
+
+**Q12. What is the purpose of the -i option?**
+
+Ans: It specifies the network interface on which Snort captures packets.
+
+**Q13. What is the purpose of the -c option?**
+
+Ans: It specifies the Snort configuration file.
+
+**Q14. What is the purpose of the -T option?**
+
+Ans: It tests the Snort configuration file.
+
+**Q15. What is SID?**
+
+Ans: SID stands for Signature ID. It uniquely identifies a Snort rule.
+
+**Q16. What is the purpose of the msg field?**
+
+Ans: It defines the message displayed when a rule matches.
+
+**Q17. What does the ping command do?**
+
+Ans: It sends ICMP Echo Request packets to check network connectivity.
+
+**Q18. Does Snort decrypt HTTPS traffic automatically?**
+
+Ans: No. HTTPS application data is encrypted, so Snort generally cannot read its plaintext content without additional visibility or decryption.
+
+**Q19. What is a false positive?**
+
+Ans: A false positive occurs when legitimate activity is incorrectly identified as suspicious.
+
+**Q20. Does our practical block network traffic?**
+
+Ans: No. Our practical uses Snort in IDS mode. It detects matching packets and generates alerts but does not block them.
+
+## 25. QUICK REVISION
+
+Snort:
+
+Open-source network intrusion detection and prevention tool.
+
+IDS:
+
+Detects suspicious activity and generates alerts.
+
+IPS:
+
+Detects and can prevent malicious traffic.
+
+Npcap:
+
+Allows Snort to capture network packets.
+
+ICMP:
+
+Protocol used by ping.
+
+SID:
+
+Unique identifier of a Snort rule.
+
+### Important commands
+
+Check version:
+
+```cmd
+snort -V
+```
+
+List interfaces:
+
+```cmd
+snort -W
+```
+
+Test configuration:
+
+```cmd
+snort -T -c C:\Snort\etc\snort_lab.conf
+```
+
+Run Snort:
+
+```cmd
+snort -i 1 -c C:\Snort\etc\snort_lab.conf -A console -q
+```
+
+Generate traffic:
+
+```cmd
+ping -n 4 192.168.1.1
+```
+
+Stop Snort:
+
+```text
+CTRL + C
+```
+
+---
+
+**END OF PRACTICAL 6**

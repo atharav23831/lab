@@ -1,0 +1,727 @@
+# PRACTICAL 7: ENCRYPTION AND DECRYPTION USING OPENSSL
+
+## 1. AIM
+
+To perform encryption and decryption of files using OpenSSL with symmetric and asymmetric encryption techniques.
+
+## 2. OBJECTIVES
+
+1. Understand encryption and decryption.
+2. Understand symmetric encryption.
+3. Understand asymmetric encryption.
+4. Encrypt and decrypt a file using AES.
+5. Generate RSA public and private keys.
+6. Encrypt and decrypt a message using RSA.
+
+## 3. INTRODUCTION TO OPENSSL
+
+OpenSSL is an open-source software toolkit used for cryptography and secure communication.
+
+It provides various cryptographic functions:
+
+- Encryption and decryption
+- Hashing
+- Digital signatures
+- Public and private key generation
+- SSL/TLS operations
+
+It is commonly used in cybersecurity, web security and secure communication.
+
+## 4. WHAT IS ENCRYPTION?
+
+Encryption converts readable information (plaintext) into an unreadable format (ciphertext) using an encryption algorithm and a key.
+
+Example:
+
+- Plaintext: `Hello World`
+- Ciphertext: An unreadable encrypted output.
+
+Decryption converts ciphertext back into readable plaintext using the correct key.
+
+**Basic process:**
+
+Plaintext → Encryption → Ciphertext → Decryption → Plaintext
+
+## 5. TYPES OF ENCRYPTION
+
+### A. Symmetric encryption
+
+Symmetric encryption uses the same secret key for encryption and decryption.
+
+Example: AES (Advanced Encryption Standard).
+
+**Working:**
+
+1. Sender and receiver share a secret key.
+2. Sender encrypts the file using that key.
+3. Receiver uses the same key to decrypt the file.
+4. Original information is recovered.
+
+**Advantages:**
+- Fast encryption and decryption.
+- Suitable for large files.
+- Requires less computational power than public-key encryption.
+
+**Disadvantage:** The secret key must be shared securely.
+
+### B. Asymmetric encryption
+
+Asymmetric encryption uses two mathematically related keys:
+
+1. Public key
+2. Private key
+
+Example: RSA.
+
+**Working:**
+
+1. Receiver generates a public key and private key.
+2. Receiver shares the public key.
+3. Sender encrypts a message using the receiver's public key.
+4. Receiver decrypts it using the corresponding private key.
+
+**Advantages:**
+- Private key does not need to be shared.
+- Supports secure key exchange and digital-signature systems.
+
+**Disadvantages:**
+- Slower than symmetric encryption.
+- RSA is not suitable for directly encrypting large files.
+
+## 6. DIFFERENCE BETWEEN SYMMETRIC AND ASYMMETRIC ENCRYPTION
+
+| Symmetric encryption | Asymmetric encryption |
+|---|---|
+| Uses one shared secret key | Uses public and private keys |
+| Faster | Generally slower |
+| Suitable for large files | Commonly used for key exchange and small messages |
+| Example: AES | Example: RSA |
+
+## 7. REQUIREMENTS
+
+**Hardware:**
+- Windows computer
+
+**Software:**
+- OpenSSL for Windows
+- Command Prompt
+- Notepad
+
+## 8. INSTALLATION AND VERIFICATION OF OPENSSL
+
+Download OpenSSL from a trusted Windows distribution:
+
+https://slproweb.com/products/Win32OpenSSL.html
+
+Steps:
+
+1. Open the download website.
+2. Select an installer suitable for your Windows system.
+3. Run the installer and follow the installation instructions.
+4. Open a **new Command Prompt window**.
+5. Check whether OpenSSL is installed.
+
+**CMD command:**
+
+```cmd
+openssl version
+```
+
+Expected output will show the installed OpenSSL version, for example:
+
+```text
+OpenSSL 3.6.1 ...
+```
+
+If Windows says that `openssl` is not recognised:
+
+- Check the OpenSSL installation directory.
+- Add its `bin` directory to the Windows PATH variable if needed.
+- Close and reopen CMD after changing PATH.
+
+## 9. CREATE A PRACTICAL FOLDER
+
+**Open Windows Command Prompt (CMD).**
+
+Create a folder:
+
+```cmd
+mkdir C:\OpenSSL-Lab
+```
+
+Explanation:
+- `mkdir` means make directory.
+- It creates a folder named `OpenSSL-Lab` on the C drive.
+
+Move into the folder:
+
+```cmd
+cd /d C:\OpenSSL-Lab
+```
+
+Explanation:
+- `cd` means change directory.
+- `/d` allows CMD to change both the drive and directory if necessary.
+
+Create the original text file:
+
+```cmd
+notepad secret.txt
+```
+
+Notepad opens. Enter:
+
+```text
+This is my confidential information.
+This file is created for the OpenSSL encryption practical.
+```
+
+Save and close Notepad.
+
+The file `secret.txt` contains the original readable information.
+
+---
+
+# PART A: SYMMETRIC ENCRYPTION USING AES
+
+## 10. WHAT IS AES?
+
+AES stands for **Advanced Encryption Standard**.
+
+- It is a symmetric encryption algorithm.
+- It uses the same secret key for encryption and decryption.
+- AES supports key sizes of 128, 192 and 256 bits.
+
+In this practical, we use **AES-256-CBC**.
+
+## 11. ENCRYPT THE FILE USING AES
+
+Make sure CMD is inside:
+
+```text
+C:\OpenSSL-Lab
+```
+
+Execute:
+
+```cmd
+openssl enc -aes-256-cbc -salt -pbkdf2 -in secret.txt -out secret.enc
+```
+
+OpenSSL will ask for an encryption password:
+
+```text
+enter AES-256-CBC encryption password:
+Verifying - enter AES-256-CBC encryption password:
+```
+
+Enter a password and confirm it.
+
+**Important:** Password characters may not appear while typing. This is normal.
+
+### Explanation of every part
+
+| Command/option | Meaning |
+|---|---|
+| `openssl` | Runs the OpenSSL program |
+| `enc` | Selects the encryption/decryption command |
+| `-aes-256-cbc` | Uses AES with a 256-bit key in CBC mode |
+| `-salt` | Adds random salt to the password-based encryption process |
+| `-pbkdf2` | Uses PBKDF2 to derive an encryption key from the password |
+| `-in secret.txt` | Specifies the original input file |
+| `-out secret.enc` | Specifies the encrypted output file |
+
+**Result:** An encrypted file named `secret.enc` is created.
+
+## 12. VERIFY THE ENCRYPTED FILE
+
+Execute:
+
+```cmd
+dir
+```
+
+Explanation:
+- `dir` displays the files and folders in the current directory.
+
+You should see:
+
+```text
+secret.txt
+secret.enc
+```
+
+To inspect the encrypted file as text:
+
+```cmd
+type secret.enc
+```
+
+The output may look like random or unreadable characters.
+
+**Important:** The encrypted file contains binary data. The `type` command does not decrypt it. It only tries to display the file contents as text.
+
+## 13. DECRYPT THE FILE USING AES
+
+Execute:
+
+```cmd
+openssl enc -aes-256-cbc -d -pbkdf2 -in secret.enc -out recovered.txt
+```
+
+OpenSSL asks for the password.
+
+Enter the **same password** used during encryption.
+
+### Explanation
+
+| Command/option | Meaning |
+|---|---|
+| `openssl` | Runs OpenSSL |
+| `enc` | Selects the encryption/decryption command |
+| `-aes-256-cbc` | Uses the same AES algorithm and mode |
+| `-d` | Enables decryption mode |
+| `-pbkdf2` | Uses the same password-based key derivation method |
+| `-in secret.enc` | Specifies the encrypted input file |
+| `-out recovered.txt` | Creates the decrypted output file |
+
+## 14. VERIFY THE DECRYPTED FILE
+
+Execute:
+
+```cmd
+type recovered.txt
+```
+
+Expected output:
+
+```text
+This is my confidential information.
+This file is created for the OpenSSL encryption practical.
+```
+
+The original content should now be readable again.
+
+### Compare the original and recovered files
+
+Execute:
+
+```cmd
+fc /b secret.txt recovered.txt
+```
+
+Explanation:
+- `fc` means File Compare.
+- `/b` performs a binary comparison.
+- `secret.txt` is the original file.
+- `recovered.txt` is the decrypted file.
+
+If both files are identical, Windows reports:
+
+```text
+FC: no differences encountered
+```
+
+This confirms that the decrypted file matches the original file.
+
+**Part A is complete: Symmetric encryption and decryption using AES.**
+
+---
+
+# PART B: ASYMMETRIC ENCRYPTION USING RSA
+
+## 15. WHAT IS RSA?
+
+RSA stands for **Rivest-Shamir-Adleman**.
+
+It is an asymmetric cryptographic algorithm.
+
+It uses two related keys:
+
+1. Public key
+2. Private key
+
+**Public key:**
+- Can be shared with others.
+- Used to encrypt a message in this practical.
+
+**Private key:**
+- Must be kept secret.
+- Used to decrypt the message in this practical.
+
+The public key is mathematically related to the private key.
+
+## 16. GENERATE AN RSA PRIVATE KEY
+
+Execute:
+
+```cmd
+openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
+```
+
+### Explanation
+
+| Command/option | Meaning |
+|---|---|
+| `genpkey` | Generates a private key |
+| `-algorithm RSA` | Specifies the RSA algorithm |
+| `-out private.pem` | Saves the private key in `private.pem` |
+| `-pkeyopt` | Specifies a key-generation option |
+| `rsa_keygen_bits:2048` | Specifies an RSA key size of 2048 bits |
+
+**Result:** A file named `private.pem` is created.
+
+**Important:** The private key is confidential. Never share it publicly.
+
+## 17. GENERATE THE RSA PUBLIC KEY
+
+Execute:
+
+```cmd
+openssl pkey -in private.pem -pubout -out public.pem
+```
+
+### Explanation
+
+| Command/option | Meaning |
+|---|---|
+| `pkey` | Performs operations on public and private keys |
+| `-in private.pem` | Reads the private key |
+| `-pubout` | Outputs the corresponding public key |
+| `-out public.pem` | Saves the public key in `public.pem` |
+
+**Result:** Two files are now available:
+
+```text
+private.pem
+public.pem
+```
+
+The public key is derived from the private key.
+
+## 18. CREATE A MESSAGE FILE
+
+Execute:
+
+```cmd
+notepad message.txt
+```
+
+Notepad opens. Enter:
+
+```text
+This is a secret message for RSA encryption.
+```
+
+Save and close Notepad.
+
+## 19. ENCRYPT THE MESSAGE USING THE PUBLIC KEY
+
+Execute:
+
+```cmd
+openssl pkeyutl -encrypt -pubin -inkey public.pem -in message.txt -out message.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+```
+
+### Explanation
+
+| Command/option | Meaning |
+|---|---|
+| `pkeyutl` | Performs public-key cryptographic operations |
+| `-encrypt` | Enables encryption |
+| `-pubin` | Specifies that the input key is a public key |
+| `-inkey public.pem` | Uses the public key for encryption |
+| `-in message.txt` | Specifies the original message file |
+| `-out message.enc` | Creates the encrypted output file |
+| `rsa_padding_mode:oaep` | Uses OAEP padding for RSA encryption |
+| `rsa_oaep_md:sha256` | Uses SHA-256 as the OAEP hash function |
+
+**Result:** The encrypted file `message.enc` is created.
+
+**Important:** RSA with a 2048-bit key and OAEP using SHA-256 can encrypt only a limited amount of data directly. The maximum plaintext size is 190 bytes. Do not use this command to encrypt large files.
+
+## 20. DECRYPT THE MESSAGE USING THE PRIVATE KEY
+
+Execute:
+
+```cmd
+openssl pkeyutl -decrypt -inkey private.pem -in message.enc -out decrypted.txt -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+```
+
+### Explanation
+
+| Command/option | Meaning |
+|---|---|
+| `pkeyutl` | Performs public-key cryptographic operations |
+| `-decrypt` | Enables decryption |
+| `-inkey private.pem` | Uses the private key |
+| `-in message.enc` | Specifies the encrypted message |
+| `-out decrypted.txt` | Creates the decrypted output file |
+| `rsa_padding_mode:oaep` | Uses the same OAEP padding mode |
+| `rsa_oaep_md:sha256` | Uses the same SHA-256 OAEP setting |
+
+The private key is used to recover the original message.
+
+## 21. VERIFY THE DECRYPTED MESSAGE
+
+Execute:
+
+```cmd
+type decrypted.txt
+```
+
+Expected output:
+
+```text
+This is a secret message for RSA encryption.
+```
+
+The original message should now be readable again.
+
+**Part B is complete: Asymmetric encryption and decryption using RSA.**
+
+---
+
+## 22. FILES CREATED DURING THE PRACTICAL
+
+All these files are inside `C:\OpenSSL-Lab`.
+
+| File | Purpose |
+|---|---|
+| `secret.txt` | Original readable file for AES |
+| `secret.enc` | AES-encrypted file |
+| `recovered.txt` | Decrypted AES file |
+| `private.pem` | RSA private key |
+| `public.pem` | RSA public key |
+| `message.txt` | Original RSA message |
+| `message.enc` | RSA-encrypted message |
+| `decrypted.txt` | Decrypted RSA message |
+
+## 23. WHY DO WE USE BOTH AES AND RSA?
+
+**AES:**
+- Fast.
+- Used to encrypt actual files and large amounts of data.
+
+**RSA:**
+- Uses a public/private key pair.
+- Can protect small pieces of information, such as an AES key.
+
+In real-world applications, both are often used together in a technique called **hybrid encryption**.
+
+### Working of hybrid encryption
+
+1. Generate a random AES key.
+2. Encrypt the file using AES.
+3. Encrypt or protect the AES key using the receiver's public key.
+4. Send the encrypted file and protected AES key.
+5. Receiver uses the private key to recover the AES key.
+6. Receiver uses AES to decrypt the file.
+
+This combines the speed of AES with public-key cryptography.
+
+## 24. ADVANTAGES OF OPENSSL
+
+1. Open-source cryptographic toolkit.
+2. Supports symmetric encryption.
+3. Supports asymmetric encryption.
+4. Supports hashing algorithms.
+5. Supports digital signatures.
+6. Useful for secure communication.
+7. Supports SSL/TLS operations.
+
+## 25. PRECAUTIONS
+
+1. Always remember the AES encryption password.
+2. Never share your RSA private key.
+3. Keep private keys in a secure location.
+4. Use the same password and encryption settings during decryption.
+5. Use trusted cryptographic algorithms and configurations.
+6. Do not use RSA directly for large files.
+7. AES-CBC encryption alone does not provide authentication or reliable tamper detection. Real applications should use authenticated encryption, such as AES-GCM, or an appropriate authenticated file format.
+8. Do not use weak or easily guessed passwords.
+
+## 26. RESULT
+
+Symmetric encryption and decryption were demonstrated using AES-256-CBC with OpenSSL. Asymmetric encryption and decryption were demonstrated using RSA public and private keys.
+
+The original files and messages should be recovered after successful decryption.
+
+---
+
+# 27. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is OpenSSL?**
+
+Ans: OpenSSL is an open-source cryptographic toolkit used for encryption, decryption, hashing, digital signatures and secure communication.
+
+**Q2. What is encryption?**
+
+Ans: Encryption converts readable plaintext into unreadable ciphertext using a cryptographic algorithm and key.
+
+**Q3. What is decryption?**
+
+Ans: Decryption converts ciphertext back into readable plaintext.
+
+**Q4. What are the two main types of encryption?**
+
+Ans: Symmetric encryption and asymmetric encryption.
+
+**Q5. What is symmetric encryption?**
+
+Ans: Symmetric encryption uses the same secret key for encryption and decryption.
+
+**Q6. Give an example of symmetric encryption.**
+
+Ans: AES.
+
+**Q7. What is AES?**
+
+Ans: AES stands for Advanced Encryption Standard. It is a symmetric encryption algorithm.
+
+**Q8. What is asymmetric encryption?**
+
+Ans: Asymmetric encryption uses two related keys: a public key and a private key.
+
+**Q9. Give an example of asymmetric encryption.**
+
+Ans: RSA.
+
+**Q10. What is RSA?**
+
+Ans: RSA stands for Rivest-Shamir-Adleman. It is an asymmetric cryptographic algorithm.
+
+**Q11. What is a public key?**
+
+Ans: A public key can be shared with others and is used for encryption in our RSA practical.
+
+**Q12. What is a private key?**
+
+Ans: A private key must be kept secret and is used for decryption in our RSA practical.
+
+**Q13. What is plaintext?**
+
+Ans: Plaintext is the original readable information before encryption.
+
+**Q14. What is ciphertext?**
+
+Ans: Ciphertext is the unreadable encrypted information.
+
+**Q15. What is the purpose of the `-d` option?**
+
+Ans: It enables decryption in the OpenSSL `enc` command.
+
+**Q16. What is the purpose of the `-in` option?**
+
+Ans: It specifies the input file.
+
+**Q17. What is the purpose of the `-out` option?**
+
+Ans: It specifies the output file.
+
+**Q18. What is the purpose of `-aes-256-cbc`?**
+
+Ans: It selects AES with a 256-bit key in CBC mode.
+
+**Q19. What is PBKDF2?**
+
+Ans: PBKDF2 is a password-based key derivation function used to derive cryptographic keys from passwords.
+
+**Q20. What is the purpose of salt?**
+
+Ans: Salt is random data added to password-based key derivation to make precomputed password attacks more difficult.
+
+**Q21. What is the difference between AES and RSA?**
+
+Ans: AES is symmetric and uses one shared secret key. RSA is asymmetric and uses a public/private key pair.
+
+**Q22. Why is AES faster than RSA?**
+
+Ans: AES is designed for efficient bulk data encryption, while RSA involves more computationally expensive public-key operations.
+
+**Q23. Can RSA encrypt large files directly?**
+
+Ans: No. RSA can encrypt only limited-size messages. Large files are generally encrypted using AES.
+
+**Q24. What is hybrid encryption?**
+
+Ans: Hybrid encryption combines symmetric and asymmetric cryptography. AES encrypts the data, while public-key cryptography protects the AES key.
+
+**Q25. Does encryption provide a digital signature?**
+
+Ans: No. Encryption and digital signatures are different cryptographic operations. Digital signatures provide authenticity and integrity verification.
+
+---
+
+# 28. QUICK REVISION BEFORE THE PRACTICAL EXAM
+
+| Topic | Remember |
+|---|---|
+| OpenSSL | Cryptographic toolkit |
+| Encryption | Plaintext → Ciphertext |
+| Decryption | Ciphertext → Plaintext |
+| AES | Symmetric encryption |
+| RSA | Asymmetric encryption |
+| AES key | Same secret key for encryption and decryption |
+| RSA public key | Used for encryption in this practical |
+| RSA private key | Used for decryption in this practical |
+| PBKDF2 | Derives a key from a password |
+| Salt | Random data used in password-based key derivation |
+| `.pem` | File format commonly used to store keys |
+| `.enc` | Encrypted output file |
+| `-d` | Decryption option |
+| `-in` | Input file |
+| `-out` | Output file |
+| Hybrid encryption | AES encrypts data; RSA protects AES key |
+
+## MOST IMPORTANT COMMANDS TO REMEMBER
+
+**1. Check OpenSSL version**
+
+```cmd
+openssl version
+```
+
+**2. Encrypt using AES**
+
+```cmd
+openssl enc -aes-256-cbc -salt -pbkdf2 -in secret.txt -out secret.enc
+```
+
+**3. Decrypt using AES**
+
+```cmd
+openssl enc -aes-256-cbc -d -pbkdf2 -in secret.enc -out recovered.txt
+```
+
+**4. Compare original and decrypted files**
+
+```cmd
+fc /b secret.txt recovered.txt
+```
+
+**5. Generate RSA private key**
+
+```cmd
+openssl genpkey -algorithm RSA -out private.pem -pkeyopt rsa_keygen_bits:2048
+```
+
+**6. Generate RSA public key**
+
+```cmd
+openssl pkey -in private.pem -pubout -out public.pem
+```
+
+**7. Encrypt using RSA public key**
+
+```cmd
+openssl pkeyutl -encrypt -pubin -inkey public.pem -in message.txt -out message.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+```
+
+**8. Decrypt using RSA private key**
+
+```cmd
+openssl pkeyutl -decrypt -inkey private.pem -in message.enc -out decrypted.txt -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+```
+
+**END OF PRACTICAL 7**

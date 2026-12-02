@@ -1,0 +1,548 @@
+# PRACTICAL 2: INTRODUCTION TO NMAP – SCANNING FOR OPEN PORTS AND SERVICES
+
+## 1. AIM
+
+To study and use Nmap (Network Mapper) to scan a computer or network, identify open ports, detect running services and understand basic network security.
+
+## 2. INTRODUCTION TO NMAP
+
+Nmap stands for Network Mapper.
+
+It is a free and open-source network scanning and security auditing tool.
+
+**Nmap is used to:**
+- Discover devices connected to a network.
+- Identify open, closed and filtered ports.
+- Detect running services.
+- Identify service versions.
+- Attempt operating system detection.
+- Understand network exposure.
+
+**Who uses Nmap?**
+- Network administrators.
+- Cybersecurity professionals.
+- Penetration testers.
+- Security auditors.
+- System administrators.
+
+**Important:** Finding an open port does not automatically mean that the system is vulnerable.
+
+## 3. WHAT IS NETWORK SCANNING?
+
+Network scanning is the process of examining a computer or network to discover connected devices, available ports and running services.
+
+Example:
+
+| Port | Service |
+|---|---|
+| 22 | SSH |
+| 53 | DNS |
+| 80 | HTTP |
+| 443 | HTTPS |
+| 3306 | MySQL |
+
+Nmap helps identify which ports are accessible and what services may be running.
+
+## 4. WHAT IS A PORT?
+
+A port is a logical communication endpoint used by applications and services on a computer.
+
+- IP address identifies a device.
+- Port number identifies a communication endpoint or service.
+
+Port numbers range from **0 to 65535**.
+
+**Port categories:**
+1. Well-known ports: 0–1023
+2. Registered ports: 1024–49151
+3. Dynamic/private ports: 49152–65535
+
+## 5. PORT STATES IN NMAP
+
+1. **Open:** An application is actively accepting connections.
+2. **Closed:** The port is reachable, but no application is listening.
+3. **Filtered:** Nmap cannot determine whether the port is open because network filtering prevents a clear response.
+4. **Unfiltered:** The port is accessible, but Nmap cannot determine whether it is open or closed.
+5. **Open|Filtered:** Nmap cannot distinguish between open and filtered.
+6. **Closed|Filtered:** Nmap cannot distinguish between closed and filtered.
+
+## 6. HOW NMAP WORKS
+
+1. User enters an IP address, hostname or network range.
+2. Nmap sends network probes to the target.
+3. The target responds according to its network and port configuration.
+4. Nmap analyses the responses.
+5. It determines port states and may identify services and versions.
+6. It displays the scan report.
+
+**Flow:**
+
+Target IP Address → Nmap Scanner → Send Network Probes → Receive Responses → Analyse Port States → Identify Services → Display Report.
+
+## 7. REQUIREMENTS
+
+- Operating System: Windows 10 or Windows 11.
+- Software: Nmap for Windows.
+- Additional component: Npcap, used for packet capture and certain scanning features.
+- Internet: Required for downloading the installer, but not for localhost scanning after installation.
+
+## 8. INSTALLATION OF NMAP ON WINDOWS
+
+### Step 1: Download Nmap
+
+Official download page:
+
+https://nmap.org/download.html
+
+Under the Microsoft Windows section, download the Windows self-installer.
+
+### Step 2: Install Nmap
+
+1. Open the downloaded installer.
+2. Accept the licence agreement.
+3. Select the required components.
+4. Install Npcap when offered.
+5. Complete the installation.
+
+### Step 3: Verify installation
+
+Open **Windows CMD** and execute:
+
+```cmd
+nmap --version
+```
+
+Expected output: Nmap version information.
+
+Explanation:
+- `nmap`: Starts the Nmap program.
+- `--version`: Displays the installed version.
+
+If Nmap is not recognised, check its installation directory and PATH. Reopen CMD after changing PATH.
+
+## 9. PRACTICAL EXECUTION
+
+**Safety rule:** Perform scans only on localhost, your own devices, your own lab network or targets for which you have explicit permission.
+
+### Step 1: Scan localhost
+
+```cmd
+nmap 127.0.0.1
+```
+
+Explanation:
+- `nmap`: Runs the scanner.
+- `127.0.0.1`: Loopback address referring to the current computer.
+
+Purpose: Scans Nmap's default selection of commonly used TCP ports on your computer.
+
+Example output:
+
+```text
+Nmap scan report for localhost (127.0.0.1)
+Host is up.
+
+PORT    STATE  SERVICE
+135/tcp open   msrpc
+445/tcp open   microsoft-ds
+
+Nmap done.
+```
+
+Actual results depend on your computer.
+
+### Step 2: Scan a specific port
+
+```cmd
+nmap -p 80 127.0.0.1
+```
+
+Explanation:
+- `-p`: Specifies the port or ports to scan.
+- `80`: Port number.
+- `127.0.0.1`: Target.
+
+Purpose: Scans only TCP port 80.
+
+### Step 3: Scan multiple ports
+
+```cmd
+nmap -p 80,443,8080 127.0.0.1
+```
+
+Scans TCP ports 80, 443 and 8080.
+
+### Step 4: Scan a port range
+
+```cmd
+nmap -p 1-100 127.0.0.1
+```
+
+Scans TCP ports 1 through 100.
+
+### Step 5: Scan all TCP ports
+
+```cmd
+nmap -p- 127.0.0.1
+```
+
+Explanation:
+- `-p`: Port selection option.
+- `-`: Represents the full port range when used as `-p-`.
+
+Purpose: Scans TCP ports 1 through 65535. This can take longer than a default scan.
+
+### Step 6: Detect service versions
+
+```cmd
+nmap -sV 127.0.0.1
+```
+
+Explanation:
+- `-sV`: Enables service and version detection.
+
+Purpose: Attempts to identify the software and version running on discovered open ports.
+
+### Step 7: Detect operating system
+
+```cmd
+nmap -O 127.0.0.1
+```
+
+Explanation:
+- `-O`: Enables operating system detection.
+
+Purpose: Attempts to identify the target operating system using network response characteristics.
+
+Note: OS detection may require administrator privileges and enough suitable network responses.
+
+### Step 8: Combine service and OS detection
+
+```cmd
+nmap -sV -O 127.0.0.1
+```
+
+- `-sV`: Attempts service/version detection.
+- `-O`: Attempts OS detection.
+
+### Step 9: Scan without host discovery
+
+```cmd
+nmap -Pn 127.0.0.1
+```
+
+Explanation:
+- `-Pn`: Skips host discovery and treats the target as online for scanning.
+
+Use this when normal host discovery does not receive a response. It does not guarantee that the target is actually online.
+
+### Step 10: Discover hosts on an authorised local network
+
+First execute:
+
+```cmd
+ipconfig
+```
+
+Find the IPv4 Address, Subnet Mask and Default Gateway under your active Wi-Fi or Ethernet adapter.
+
+Example:
+
+```text
+IPv4 Address: 192.168.1.10
+Subnet Mask: 255.255.255.0
+Default Gateway: 192.168.1.1
+```
+
+For this example, the network range may be `192.168.1.0/24`.
+
+Only on your own or authorised network, execute:
+
+```cmd
+nmap -sn 192.168.1.0/24
+```
+
+Explanation:
+- `-sn`: Performs host discovery without a normal port scan.
+- `192.168.1.0/24`: Example network range.
+
+Your actual network range may be different. Do not blindly copy the example.
+
+## 10. IMPORTANT NMAP OPTIONS
+
+### Host discovery
+
+| Option | Purpose |
+|---|---|
+| `-sn` | Host discovery only; skips normal port scanning |
+| `-sL` | Lists targets without scanning them |
+| `-Pn` | Skips host discovery |
+| `-n` | Disables DNS resolution |
+
+### Port scanning
+
+| Option | Purpose |
+|---|---|
+| `-p 80` | Scans port 80 |
+| `-p 80,443` | Scans ports 80 and 443 |
+| `-p 1-100` | Scans ports 1–100 |
+| `-p-` | Scans all TCP ports |
+| `-F` | Fast scan of fewer common ports |
+| `--top-ports 100` | Scans the 100 most common ports |
+
+### Service and OS detection
+
+| Option | Purpose |
+|---|---|
+| `-sV` | Service/version detection |
+| `-O` | OS detection |
+| `-A` | Enables several advanced detection features, including OS detection, version detection, default script scanning and traceroute |
+
+### Scan types
+
+| Option | Purpose |
+|---|---|
+| `-sT` | TCP connect scan |
+| `-sS` | TCP SYN scan |
+| `-sU` | UDP scan |
+
+Note: Some scan types require elevated privileges and suitable packet-capture support.
+
+### Script scanning
+
+| Option | Purpose |
+|---|---|
+| `-sC` | Runs Nmap's default NSE scripts |
+| `--script=safe` | Selects scripts categorised as safe |
+
+Even safe scripts should only be used on authorised targets.
+
+### Output options
+
+| Option | Purpose |
+|---|---|
+| `-oN result.txt` | Saves normal output |
+| `-oX result.xml` | Saves XML output |
+| `-oG result.gnmap` | Saves grepable output |
+| `-oA result` | Saves output in multiple formats |
+
+### Timing options
+
+| Option | Purpose |
+|---|---|
+| `-T0` | Very slow |
+| `-T1` | Slow |
+| `-T2` | Slower |
+| `-T3` | Normal default |
+| `-T4` | Faster |
+| `-T5` | Very aggressive |
+
+## 11. SAVING SCAN RESULTS
+
+Execute:
+
+```cmd
+nmap -oN result.txt 127.0.0.1
+```
+
+Explanation:
+- `-oN`: Saves normal-format output.
+- `result.txt`: Output filename.
+- `127.0.0.1`: Target.
+
+To view the saved file:
+
+```cmd
+type result.txt
+```
+
+To save multiple formats:
+
+```cmd
+nmap -oA nmap_report 127.0.0.1
+```
+
+This creates files such as:
+
+```text
+nmap_report.nmap
+nmap_report.xml
+nmap_report.gnmap
+```
+
+## 12. UNDERSTANDING NMAP OUTPUT
+
+Example:
+
+```text
+PORT      STATE      SERVICE
+80/tcp    open       http
+443/tcp   closed     https
+445/tcp   filtered   microsoft-ds
+```
+
+Explanation:
+
+- **PORT:** Port number and transport protocol.
+- **STATE:** State of the port.
+- **SERVICE:** Commonly associated or identified service.
+- `80/tcp`: TCP port 80.
+- `open`: An application is accepting connections.
+- `closed`: No application is listening.
+- `filtered`: Network filtering prevents Nmap from determining the state.
+
+## 13. COMMON ERRORS AND SOLUTIONS
+
+**Error 1: Nmap is not recognised**
+
+Reason: Nmap is not installed or its directory is missing from PATH.
+
+Solution: Install Nmap and check PATH. Reopen CMD.
+
+**Error 2: Host seems down**
+
+Reason: Target may be offline or host discovery probes may be blocked.
+
+Solution: Verify the IP address. On an authorised target, try `-Pn` if appropriate.
+
+**Error 3: Scan takes too long**
+
+Reason: Too many ports or slow network responses.
+
+Solution: Scan fewer ports:
+
+```cmd
+nmap -p 80,443 127.0.0.1
+```
+
+**Error 4: OS detection does not work**
+
+Reason: Insufficient privileges or unsuitable network responses.
+
+Solution: Try an elevated CMD and use an authorised target.
+
+**Error 5: No open ports found**
+
+Reason: No services may be listening on the selected ports.
+
+Solution: Check the target and selected ports. No open ports can be a valid result.
+
+## 14. PRECAUTIONS
+
+1. Scan only systems you own or have permission to scan.
+2. Do not scan public systems without authorisation.
+3. Use the correct IP address.
+4. Understand TCP and UDP differences.
+5. Do not assume every open port is vulnerable.
+6. Avoid aggressive scans on production systems.
+7. Save scan output for documentation.
+8. Use administrator privileges only when required.
+
+## 15. RESULT
+
+Nmap was used to scan an authorised target system, identify open, closed and filtered ports, and study available network services. Service and operating system detection features were also studied, and scan results were analysed.
+
+**Note:** State that the practical was successfully executed only after actually performing the scan.
+
+## 16. IMPORTANT VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is Nmap?**  
+Nmap is an open-source network scanning tool used to discover hosts, scan ports and identify services.
+
+**Q2. What is the full form of Nmap?**  
+Network Mapper.
+
+**Q3. What is a port?**  
+A logical communication endpoint used by applications and network services.
+
+**Q4. What is the range of port numbers?**  
+0 to 65535.
+
+**Q5. What is an open port?**  
+A port on which an application is accepting connections.
+
+**Q6. What is a closed port?**  
+A reachable port on which no application is listening.
+
+**Q7. What is a filtered port?**  
+A port whose state cannot be determined because network filtering prevents a clear response.
+
+**Q8. What is localhost?**  
+The current computer. Its IPv4 loopback address is 127.0.0.1.
+
+**Q9. Which command checks the Nmap version?**  
+`nmap --version`
+
+**Q10. Which command scans localhost?**  
+`nmap 127.0.0.1`
+
+**Q11. What is the purpose of -p?**  
+It specifies which ports Nmap should scan.
+
+**Q12. What is the purpose of -sV?**  
+It attempts to detect services and their versions.
+
+**Q13. What is the purpose of -O?**  
+It attempts operating system detection.
+
+**Q14. What is the purpose of -Pn?**  
+It skips host discovery and treats the target as online.
+
+**Q15. What is the purpose of -sn?**  
+It performs host discovery without a normal port scan.
+
+**Q16. What is the difference between TCP and UDP?**  
+TCP is connection-oriented and provides reliable, ordered delivery. UDP is connectionless and does not guarantee delivery or ordering.
+
+**Q17. What is the purpose of -sS?**  
+It performs a TCP SYN scan.
+
+**Q18. What is the purpose of -sT?**  
+It performs a TCP connect scan.
+
+**Q19. What is the purpose of -sU?**  
+It scans UDP ports.
+
+**Q20. What is Npcap?**  
+Npcap is a packet-capture library for Windows used by tools such as Nmap and Wireshark.
+
+**Q21. Can Nmap detect the operating system?**  
+Yes. It attempts OS detection using the `-O` option.
+
+**Q22. Does an open port mean a system is vulnerable?**  
+No. An open port means a service is accepting connections. Its security must be assessed separately.
+
+**Q23. What is the purpose of -oN?**  
+It saves normal scan output to a text file.
+
+**Q24. What is NSE?**  
+Nmap Scripting Engine. It allows scripts to perform additional network discovery and security checks.
+
+**Q25. What is the difference between Nmap and OpenVAS?**  
+Nmap mainly discovers hosts, ports and services. OpenVAS performs vulnerability assessment using vulnerability tests.
+
+## 17. QUICK REVISION – IMPORTANT COMMANDS
+
+```cmd
+nmap --version
+nmap 127.0.0.1
+nmap -p 80,443 127.0.0.1
+nmap -p 1-100 127.0.0.1
+nmap -p- 127.0.0.1
+nmap -sV 127.0.0.1
+nmap -O 127.0.0.1
+nmap -sV -O 127.0.0.1
+nmap -Pn 127.0.0.1
+nmap -sn 192.168.1.0/24
+nmap -oN result.txt 127.0.0.1
+type result.txt
+ipconfig
+```
+
+## 18. OFFICIAL REFERENCES
+
+- Nmap download: https://nmap.org/download.html
+- Nmap reference guide: https://nmap.org/book/man.html
+- Npcap: https://npcap.com/
+
+**END OF PRACTICAL 2**

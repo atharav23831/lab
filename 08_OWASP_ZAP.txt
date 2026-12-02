@@ -1,0 +1,740 @@
+# PRACTICAL 8: WEB APPLICATION SECURITY TESTING USING OWASP ZAP
+
+## 1. AIM
+
+To perform web application security testing using OWASP ZAP and identify potential security vulnerabilities.
+
+## 2. OBJECTIVES
+
+1. Understand web application security.
+2. Understand OWASP ZAP.
+3. Install and configure OWASP ZAP.
+4. Scan a web application for security vulnerabilities.
+5. Identify and analyse security alerts.
+6. Understand basic web application security practices.
+
+## 3. INTRODUCTION TO OWASP ZAP
+
+OWASP ZAP stands for **OWASP Zed Attack Proxy**.
+
+It is an open-source web application security testing tool used to identify security weaknesses in web applications.
+
+ZAP works as an intermediary between the browser and the web application. It can inspect HTTP and HTTPS requests and responses.
+
+### How ZAP works
+
+1. A user opens a website.
+2. The browser sends a request.
+3. ZAP intercepts and analyses the request.
+4. The request is forwarded to the web server.
+5. ZAP analyses the response.
+6. It reports possible security issues.
+
+## 4. WHAT IS WEB APPLICATION SECURITY TESTING?
+
+Web application security testing is the process of checking a website or web application for security weaknesses.
+
+Common vulnerabilities include:
+
+1. SQL Injection.
+2. Cross-Site Scripting (XSS).
+3. Missing security headers.
+4. Insecure cookies.
+5. Information disclosure.
+6. Authentication and access-control weaknesses.
+
+Security testing helps developers identify and fix vulnerabilities before attackers exploit them.
+
+## 5. WHAT IS OWASP?
+
+OWASP stands for **Open Worldwide Application Security Project**.
+
+It is a nonprofit organisation that provides resources, tools and guidance for improving software security.
+
+OWASP publishes the OWASP Top 10, which describes important categories of web application security risks.
+
+## 6. REQUIREMENTS
+
+**Hardware:**
+- Windows computer.
+- Internet connection.
+
+**Software:**
+- OWASP ZAP.
+- Docker Desktop.
+- Web browser.
+
+**Testing application:**
+- OWASP Juice Shop.
+
+Juice Shop is an intentionally vulnerable web application designed for security training. We will run it locally using Docker.
+
+## 7. INSTALLATION OF OWASP ZAP
+
+### Step 1: Download ZAP
+
+Open the official website:
+
+https://www.zaproxy.org/download/
+
+### Step 2: Select Windows installer
+
+Download the Windows 64-bit installer.
+
+### Step 3: Install
+
+1. Run the downloaded installer.
+2. Accept the licence agreement.
+3. Select Standard installation.
+4. Follow the installation instructions.
+5. Click Finish.
+
+### Step 4: Open ZAP
+
+Open OWASP ZAP from the Windows Start menu.
+
+### Step 5: Session selection
+
+ZAP may ask whether you want to persist the session.
+
+Choose the option suitable for your lab. Saving the session can help you review findings later.
+
+**Note:** Follow the Java requirements shown on the official download page for your installed ZAP version. Some installers include a suitable Java runtime.
+
+## 8. INSTALL DOCKER DESKTOP
+
+Docker is used to run the vulnerable Juice Shop application in an isolated container.
+
+Official download:
+
+https://www.docker.com/products/docker-desktop/
+
+Installation instructions:
+
+https://docs.docker.com/desktop/setup/install/windows-install/
+
+Steps:
+
+1. Download Docker Desktop for Windows.
+2. Run the installer.
+3. Follow the installation instructions.
+4. Restart Windows if requested.
+5. Open Docker Desktop.
+6. Wait until Docker shows that its engine is running.
+
+**Important:** Docker Desktop requires a supported Windows setup and hardware virtualization. If Docker does not start, check its system requirements.
+
+## 9. SET UP THE LOCAL TESTING APPLICATION
+
+For this practical, we will use **OWASP Juice Shop**.
+
+It is intentionally vulnerable and is designed for learning web application security testing.
+
+### Step 1: Start Docker Desktop
+
+Open Docker Desktop and wait until its engine is running.
+
+### Step 2: Open Windows CMD or PowerShell
+
+You can use either Windows Command Prompt or PowerShell for the following Docker commands.
+
+Check Docker installation:
+
+```cmd
+docker --version
+```
+
+**Explanation:**
+- `docker` runs the Docker command-line tool.
+- `--version` displays the installed Docker version.
+
+Expected output will display a Docker version.
+
+### Step 3: Download and start Juice Shop
+
+Execute:
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+```
+
+### Explanation of every part
+
+| Command/option | Meaning |
+|---|---|
+| `docker` | Runs Docker |
+| `run` | Creates and starts a container |
+| `--rm` | Automatically removes the container after it stops |
+| `-d` | Runs the container in the background |
+| `--name juice-shop` | Gives the container the name `juice-shop` |
+| `-p 127.0.0.1:3000:3000` | Maps local port 3000 to container port 3000, bound only to the local computer |
+| `bkimminich/juice-shop` | Specifies the Juice Shop Docker image |
+
+**What is port mapping?**
+
+Port mapping connects a port on your computer to a port inside a Docker container.
+
+Here:
+
+- First `3000` = port on your computer.
+- Second `3000` = port inside the container.
+- `127.0.0.1` = makes the service available through your own computer's loopback address.
+
+The local-only binding helps prevent other computers on your network from accessing this lab service.
+
+### Step 4: Verify the container
+
+Execute:
+
+```cmd
+docker ps
+```
+
+Expected result:
+
+A running container should appear with the name:
+
+```text
+juice-shop
+```
+
+### Step 5: Open Juice Shop
+
+Open your web browser and enter:
+
+```text
+http://127.0.0.1:3000
+```
+
+The OWASP Juice Shop application should open.
+
+**What is 127.0.0.1?**
+
+It is the loopback IP address that refers to your own computer. It is also called localhost.
+
+**Important:** Use this local application for the practical. Do not scan public websites or systems without explicit permission.
+
+## 10. INTRODUCTION TO THE ZAP INTERFACE
+
+Open OWASP ZAP.
+
+Important sections include:
+
+**1. Quick Start**
+
+Used to begin a scan quickly.
+
+**2. Sites**
+
+Displays websites and resources discovered by ZAP.
+
+**3. History**
+
+Displays HTTP requests and responses.
+
+**4. Request**
+
+Displays the request sent by the browser.
+
+**5. Response**
+
+Displays the response received from the server.
+
+**6. Alerts**
+
+Displays possible security vulnerabilities discovered by ZAP.
+
+**7. Active Scan**
+
+Sends test requests to identify possible vulnerabilities.
+
+## 11. PERFORM AN AUTOMATED SCAN
+
+### Step 1: Open OWASP ZAP
+
+Start the ZAP application.
+
+### Step 2: Select Quick Start
+
+Open the Quick Start tab.
+
+### Step 3: Select Automated Scan
+
+Choose the Automated Scan option.
+
+### Step 4: Enter the target URL
+
+Enter:
+
+```text
+http://127.0.0.1:3000
+```
+
+### Step 5: Start the scan
+
+Click **Attack** or the equivalent start button shown in your ZAP version.
+
+### Step 6: Wait for the scan
+
+ZAP will crawl the application and perform security tests according to the selected scan configuration.
+
+**Important:** An active scan sends specially constructed test requests. It may change application data or behaviour. Use it only against the local Juice Shop application or another system for which you have explicit permission.
+
+## 12. UNDERSTANDING THE SCAN PROCESS
+
+ZAP generally performs different types of testing.
+
+### A. Spider / Crawling
+
+The spider visits pages and discovers links and resources.
+
+It helps ZAP understand the structure of the web application.
+
+Example:
+
+If a website has:
+- Home page
+- Login page
+- Registration page
+- Product page
+
+The spider attempts to discover these pages and their links.
+
+### B. Active Scanning
+
+Active scanning sends specially constructed requests to test for possible vulnerabilities.
+
+It may identify:
+- SQL Injection indicators.
+- Cross-Site Scripting indicators.
+- Security misconfigurations.
+- Other weaknesses detectable by the configured scan rules.
+
+Active scanning is more intrusive than passive scanning.
+
+### C. Passive Scanning
+
+Passive scanning analyses requests and responses that pass through ZAP.
+
+It does not intentionally attack the application by sending attack payloads.
+
+It can identify:
+- Missing security headers.
+- Cookie configuration weaknesses.
+- Information disclosure indicators.
+
+### Difference between active and passive scanning
+
+| Active scanning | Passive scanning |
+|---|---|
+| Sends test requests | Analyses existing traffic |
+| More intrusive | Less intrusive |
+| May affect application behaviour | Does not intentionally send attack payloads |
+| Tests for possible vulnerabilities | Checks observed requests and responses |
+
+## 13. VIEW THE SECURITY ALERTS
+
+After the scan completes:
+
+**Step 1:** Open the Alerts tab.
+
+**Step 2:** Observe the list of detected alerts.
+
+**Step 3:** Click an alert to view its details.
+
+**Step 4:** Read the following information:
+
+- Alert name.
+- Risk level.
+- Description.
+- URL.
+- Evidence.
+- Recommended solution.
+
+### Risk levels in ZAP
+
+**High:**
+
+A potentially serious security issue.
+
+**Medium:**
+
+A security weakness that may create significant risk.
+
+**Low:**
+
+A lower-risk security issue.
+
+**Informational:**
+
+Useful information that may not represent a vulnerability.
+
+**Note:** The risk level is an assessment, not proof that the application is exploitable. Findings should be validated.
+
+## 14. EXAMPLES OF COMMON SECURITY ALERTS
+
+**1. Missing Security Headers**
+
+The application does not provide certain recommended HTTP security headers.
+
+**2. Cookie Without HttpOnly**
+
+A cookie may be accessible to client-side JavaScript.
+
+**3. Cookie Without Secure**
+
+A cookie may be transmitted without the Secure attribute over an unencrypted connection.
+
+**4. Information Disclosure**
+
+The application may reveal information that should not be publicly exposed.
+
+**5. Cross-Site Scripting (XSS)**
+
+An attacker may be able to inject script content that executes in another user's browser.
+
+**6. SQL Injection**
+
+User input may affect database queries in an unsafe way.
+
+**Important:** These are examples of possible alerts. Your actual scan may show different findings or none at all.
+
+## 15. UNDERSTANDING ALERT DETAILS
+
+When you select an alert, examine the following:
+
+**URL:**
+
+The location where the issue was detected.
+
+**Parameter:**
+
+The input field or request parameter involved, if applicable.
+
+**Evidence:**
+
+Information that explains why ZAP generated the alert.
+
+**Description:**
+
+Explains the potential security weakness.
+
+**Solution:**
+
+Provides recommendations for fixing the issue.
+
+**Reference:**
+
+May contain additional security documentation.
+
+A security tester should examine the evidence before deciding whether an alert is a genuine vulnerability.
+
+## 16. GENERATE A SCAN REPORT
+
+After completing the scan:
+
+**Step 1:** Open the Report menu.
+
+**Step 2:** Select Generate Report, if available in your installed ZAP version.
+
+**Step 3:** Choose a report format such as HTML or PDF.
+
+**Step 4:** Select the report details and output location.
+
+**Step 5:** Generate and save the report.
+
+**Note:** Depending on your ZAP version, the reporting add-on may need to be installed from the ZAP Marketplace.
+
+The report can contain:
+
+- Scan summary.
+- Alert names.
+- Risk levels.
+- Affected URLs.
+- Vulnerability descriptions.
+- Recommended solutions.
+
+## 17. STOP THE JUICE SHOP APPLICATION
+
+After completing the practical, stop the Docker container.
+
+Execute:
+
+```cmd
+docker stop juice-shop
+```
+
+**Explanation:**
+- `docker` runs the Docker command-line tool.
+- `stop` stops a running container.
+- `juice-shop` specifies the container name.
+
+Because we used `--rm` when creating the container, Docker automatically removes it after it stops.
+
+Verify:
+
+```cmd
+docker ps
+```
+
+The Juice Shop container should no longer appear in the running container list.
+
+To check all containers, including stopped ones, use:
+
+```cmd
+docker ps -a
+```
+
+The container should also be absent because of the `--rm` option.
+
+## 18. ADVANTAGES OF OWASP ZAP
+
+1. Open-source security testing tool.
+2. User-friendly graphical interface.
+3. Detects many common web application weaknesses.
+4. Supports automated and manual testing.
+5. Provides detailed security alerts.
+6. Supports report generation.
+7. Useful for developers and security testers.
+
+## 19. LIMITATIONS OF OWASP ZAP
+
+1. Automated scans cannot detect every vulnerability.
+2. Some alerts may be false positives.
+3. Active scanning can affect application behaviour or data.
+4. Correct configuration is necessary.
+5. Some vulnerabilities require manual testing.
+6. Findings must be verified by a security professional.
+
+## 20. TROUBLESHOOTING
+
+### Problem 1: Docker command is not recognised
+
+**Possible reason:** Docker Desktop is not installed correctly or the terminal was opened before installation.
+
+**Solution:**
+1. Check that Docker Desktop is installed.
+2. Open Docker Desktop.
+3. Wait for the engine to start.
+4. Close and reopen CMD.
+5. Run:
+
+```cmd
+docker --version
+```
+
+### Problem 2: Docker engine is not running
+
+**Possible reason:** Docker Desktop has not finished starting.
+
+**Solution:**
+1. Open Docker Desktop.
+2. Wait for the engine to become ready.
+3. Retry the Docker command.
+
+### Problem 3: Port 3000 is already in use
+
+**Possible reason:** Another application is already using port 3000.
+
+**Solution:** Stop the application using that port, or use a different host port. For example:
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3001:3000 bkimminich/juice-shop
+```
+
+Then open:
+
+```text
+http://127.0.0.1:3001
+```
+
+The host port is now 3001, while the container port remains 3000.
+
+### Problem 4: Juice Shop does not open
+
+Check whether the container is running:
+
+```cmd
+docker ps
+```
+
+Check its logs:
+
+```cmd
+docker logs juice-shop
+```
+
+If the container is not running, check the error shown in the logs and restart it after resolving the problem.
+
+### Problem 5: ZAP cannot access the target
+
+Check:
+
+1. Is the Juice Shop container running?
+2. Does `http://127.0.0.1:3000` open in your browser?
+3. Did you enter the correct URL in ZAP?
+4. Is another application interfering with the connection?
+
+## 21. PRECAUTIONS
+
+1. Scan only applications you own or are authorised to test.
+2. Use the local Juice Shop application for this practical.
+3. Do not scan websites belonging to other people without permission.
+4. Use active scanning carefully.
+5. Review the evidence before accepting an alert as a real vulnerability.
+6. Keep the testing application and security tools updated.
+7. Stop the local Docker container after the practical.
+
+## 22. RESULT
+
+OWASP ZAP was used to perform web application security testing on the local OWASP Juice Shop application. The application was scanned, security alerts were examined, and the findings were reviewed to understand possible web application vulnerabilities.
+
+## 23. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is OWASP ZAP?**
+
+Ans: OWASP ZAP is an open-source web application security testing tool used to identify vulnerabilities.
+
+**Q2. What is the full form of ZAP?**
+
+Ans: Zed Attack Proxy.
+
+**Q3. What is OWASP?**
+
+Ans: OWASP stands for Open Worldwide Application Security Project.
+
+**Q4. What is web application security testing?**
+
+Ans: It is the process of identifying security weaknesses in web applications.
+
+**Q5. What is a proxy?**
+
+Ans: A proxy acts as an intermediary between a client and a server.
+
+**Q6. How does ZAP work?**
+
+Ans: ZAP can intercept, inspect and analyse HTTP and HTTPS requests and responses between a browser and a web application.
+
+**Q7. What is crawling?**
+
+Ans: Crawling is the process of discovering pages, links and resources in a web application.
+
+**Q8. What is active scanning?**
+
+Ans: Active scanning sends test requests to identify possible vulnerabilities.
+
+**Q9. What is passive scanning?**
+
+Ans: Passive scanning analyses existing traffic without intentionally sending attack payloads.
+
+**Q10. What is the difference between active and passive scanning?**
+
+Ans: Active scanning sends test requests, whereas passive scanning analyses traffic that already passes through ZAP.
+
+**Q11. What is SQL Injection?**
+
+Ans: SQL Injection is a vulnerability in which unsafe user input changes the structure or behaviour of a database query.
+
+**Q12. What is XSS?**
+
+Ans: Cross-Site Scripting is a vulnerability that allows attacker-controlled script content to execute in another user's browser.
+
+**Q13. What is a false positive?**
+
+Ans: A false positive occurs when a tool reports a possible vulnerability that is not actually present.
+
+**Q14. What are the risk levels in ZAP?**
+
+Ans: High, Medium, Low and Informational.
+
+**Q15. What is OWASP Juice Shop?**
+
+Ans: It is an intentionally vulnerable web application designed for security education and testing.
+
+**Q16. Why are we using Juice Shop?**
+
+Ans: It provides a safe local environment for practising web application security testing.
+
+**Q17. What is the purpose of port mapping in Docker?**
+
+Ans: It connects a port on the host computer to a port inside the container.
+
+**Q18. What does 127.0.0.1 mean?**
+
+Ans: It is the loopback address that refers to the local computer.
+
+**Q19. Can ZAP detect every vulnerability?**
+
+Ans: No. Automated scanning has limitations, and some vulnerabilities require manual testing.
+
+**Q20. Why should we generate a report?**
+
+Ans: A report records the scan results, detected alerts, risk levels and recommended solutions.
+
+---
+
+# 24. QUICK REVISION BEFORE THE PRACTICAL EXAM
+
+| Topic | Remember |
+|---|---|
+| OWASP ZAP | Web application security testing tool |
+| ZAP full form | Zed Attack Proxy |
+| OWASP | Open Worldwide Application Security Project |
+| Proxy | Intermediary between client and server |
+| Juice Shop | Intentionally vulnerable web application |
+| Docker | Runs applications in containers |
+| 127.0.0.1 | Localhost / loopback address |
+| Port mapping | Connects host port to container port |
+| Spider | Discovers pages and links |
+| Active scan | Sends test requests |
+| Passive scan | Analyses existing traffic |
+| Alerts | Displays possible security issues |
+| False positive | Reported issue that is not actually present |
+| XSS | Cross-Site Scripting |
+| SQL Injection | Unsafe input affects database queries |
+
+## MOST IMPORTANT COMMANDS TO REMEMBER
+
+**1. Check Docker version**
+
+```cmd
+docker --version
+```
+
+**2. Start Juice Shop**
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+```
+
+**3. Check running containers**
+
+```cmd
+docker ps
+```
+
+**4. Open Juice Shop**
+
+```text
+http://127.0.0.1:3000
+```
+
+**5. Check container logs**
+
+```cmd
+docker logs juice-shop
+```
+
+**6. Stop Juice Shop**
+
+```cmd
+docker stop juice-shop
+```
+
+**7. Check running containers again**
+
+```cmd
+docker ps
+```
+
+**END OF PRACTICAL 8**

@@ -1,0 +1,704 @@
+# PRACTICAL 9: SQL INJECTION (SQLi)
+
+## 1. AIM
+
+To understand and demonstrate SQL Injection in a controlled testing environment and study methods to prevent SQL Injection attacks.
+
+## 2. OBJECTIVES
+
+1. Understand SQL Injection.
+2. Understand how SQL Injection occurs.
+3. Study different types of SQL Injection.
+4. Demonstrate SQL Injection using a local vulnerable application.
+5. Understand the impact of SQL Injection.
+6. Learn techniques to prevent SQL Injection.
+
+## 3. INTRODUCTION TO SQL
+
+SQL stands for **Structured Query Language**.
+
+It is used to communicate with relational databases.
+
+SQL is commonly used to:
+- Store data.
+- Retrieve data.
+- Insert records.
+- Update records.
+- Delete records.
+
+Examples of databases:
+
+1. MySQL
+2. PostgreSQL
+3. Oracle Database
+4. Microsoft SQL Server
+5. SQLite
+
+### Example SQL query
+
+```sql
+SELECT * FROM users;
+```
+
+Explanation:
+
+| Part | Meaning |
+|---|---|
+| `SELECT` | Used to retrieve data |
+| `*` | Means all columns |
+| `FROM users` | Specifies the users table |
+| `;` | Marks the end of the SQL statement |
+
+This query retrieves all records from the `users` table.
+
+## 4. WHAT IS SQL INJECTION?
+
+SQL Injection, also called SQLi, is a web application vulnerability.
+
+It occurs when an application inserts untrusted user input directly into an SQL query without proper protection.
+
+An attacker may manipulate the query's structure by providing specially crafted input.
+
+This can potentially allow an attacker to:
+
+- Bypass authentication.
+- Access unauthorised data.
+- Modify database records.
+- Delete database information.
+- Perform other unauthorised database operations.
+
+SQL Injection is a serious web application security vulnerability.
+
+## 5. HOW SQL INJECTION WORKS
+
+Consider a login form containing:
+
+```text
+Username:
+Password:
+```
+
+A vulnerable application might construct a query like this:
+
+```sql
+SELECT * FROM users
+WHERE username = 'USER_INPUT'
+AND password = 'PASSWORD_INPUT';
+```
+
+The application directly inserts the entered values into the SQL query.
+
+If user input is not handled safely, the structure of the SQL query may be changed.
+
+The database then executes the modified query.
+
+### Basic working process
+
+1. User enters information into a form.
+2. Application receives the user input.
+3. Application combines the input with an SQL query.
+4. Database executes the query.
+5. If input was handled unsafely, the query may behave differently than intended.
+
+**Important:** The problem is not SQL itself. The problem is unsafe handling of user input when building SQL queries.
+
+## 6. TYPES OF SQL INJECTION
+
+### 1. IN-BAND SQL INJECTION
+
+In-band SQL Injection occurs when the attacker uses the same communication channel to send input and receive the results.
+
+Two common forms:
+
+**A. Error-Based SQL Injection**
+
+Uses database error messages to learn information about the database.
+
+**B. UNION-Based SQL Injection**
+
+Uses the SQL `UNION` operator to combine results from different queries.
+
+### 2. BLIND SQL INJECTION
+
+Blind SQL Injection occurs when the application does not directly display database results.
+
+The attacker attempts to infer information from the application's behaviour.
+
+Two common forms:
+
+**A. Boolean-Based Blind SQL Injection**
+
+Observes differences in the application's response to true and false conditions.
+
+**B. Time-Based Blind SQL Injection**
+
+Uses response delays to infer whether a condition is true or false.
+
+### 3. OUT-OF-BAND SQL INJECTION
+
+In this type, the attacker attempts to obtain information through a separate communication channel rather than the normal application response.
+
+It depends on database and network capabilities.
+
+## 7. REQUIREMENTS
+
+**Hardware:**
+- Windows computer.
+- Internet connection.
+
+**Software:**
+- Docker Desktop.
+- Web browser.
+- OWASP Juice Shop.
+
+We will use a deliberately vulnerable local application for the demonstration.
+
+## 8. START THE LOCAL JUICE SHOP APPLICATION
+
+We will use OWASP Juice Shop, an intentionally vulnerable web application designed for cybersecurity education.
+
+### Step 1: Start Docker Desktop
+
+Open Docker Desktop.
+
+Wait until Docker shows that its engine is running.
+
+### Step 2: Open Windows CMD or PowerShell
+
+You can use either Windows Command Prompt or PowerShell.
+
+Check Docker installation:
+
+```cmd
+docker --version
+```
+
+**Explanation:**
+
+- `docker` runs the Docker command-line tool.
+- `--version` displays the installed Docker version.
+
+Expected output will display the installed Docker version.
+
+### Step 3: Start Juice Shop
+
+Execute:
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+```
+
+### Explanation of every part
+
+| Command/option | Meaning |
+|---|---|
+| `docker` | Runs Docker |
+| `run` | Creates and starts a container |
+| `--rm` | Automatically removes the container after it stops |
+| `-d` | Runs the container in the background |
+| `--name juice-shop` | Assigns the name `juice-shop` to the container |
+| `-p 127.0.0.1:3000:3000` | Maps local port 3000 to container port 3000, accessible through the local computer |
+| `bkimminich/juice-shop` | Specifies the Juice Shop Docker image |
+
+**What is port mapping?**
+
+Port mapping connects a port on your computer to a port inside a Docker container.
+
+Here:
+
+- First `3000` = port on your computer.
+- Second `3000` = port inside the container.
+- `127.0.0.1` = restricts access to your own computer.
+
+This local-only binding helps prevent other computers on your network from accessing the lab application.
+
+### Step 4: Verify the container
+
+Execute:
+
+```cmd
+docker ps
+```
+
+Expected result:
+
+A running container should appear with the name:
+
+```text
+juice-shop
+```
+
+### Step 5: Open Juice Shop
+
+Open your browser and enter:
+
+```text
+http://127.0.0.1:3000
+```
+
+The OWASP Juice Shop application should open.
+
+**What is 127.0.0.1?**
+
+It is the loopback IP address that refers to your own computer. It is also called localhost.
+
+**Important:** Use this local application for the practical. Do not attempt SQL Injection on public websites or databases without explicit permission.
+
+## 9. DEMONSTRATION OF SQL INJECTION
+
+We will use the built-in SQL Injection learning challenges in OWASP Juice Shop.
+
+### Step 1: Open Juice Shop
+
+Open:
+
+```text
+http://127.0.0.1:3000
+```
+
+### Step 2: Explore the application
+
+Explore the different pages and features of Juice Shop.
+
+### Step 3: Open the Score Board
+
+The Score Board is a learning feature that lists available security challenges.
+
+You can try opening:
+
+```text
+http://127.0.0.1:3000/#/score-board
+```
+
+### Step 4: Find SQL Injection challenges
+
+Look for the SQL Injection challenges in the Score Board.
+
+### Step 5: Read the challenge description
+
+Read the challenge instructions and hints.
+
+### Step 6: Perform the intended training challenge
+
+Use the application's intended training challenge to understand how unsafe SQL query construction can lead to SQL Injection.
+
+### Step 7: Observe the result
+
+Observe the challenge feedback and note what security weakness was demonstrated.
+
+Record:
+- Challenge name.
+- Description.
+- Result displayed by Juice Shop.
+- Security weakness demonstrated.
+
+**Important:** The exact challenges and feedback may vary depending on the Juice Shop version.
+
+## 10. EXAMPLE OF VULNERABLE SQL CODE
+
+Consider a Java application that builds a query using string concatenation.
+
+### Vulnerable Java example
+
+```java
+String username = request.getParameter("username");
+String password = request.getParameter("password");
+
+String query = "SELECT * FROM users WHERE username = '"
+               + username + "' AND password = '" + password + "'";
+
+Statement stmt = connection.createStatement();
+ResultSet rs = stmt.executeQuery(query);
+```
+
+### Explanation
+
+1. The application receives the username and password.
+2. It joins user input directly with an SQL query.
+3. The database executes the constructed query.
+4. Untrusted input may change the query structure.
+
+**Why is this code vulnerable?**
+
+Because the application combines user-provided data with SQL instructions using string concatenation.
+
+This is an unsafe approach.
+
+## 11. PREVENTION OF SQL INJECTION
+
+The most important prevention technique is using **Prepared Statements and parameterised queries**.
+
+### A. USE PREPARED STATEMENTS
+
+Secure Java example:
+
+```java
+String query = "SELECT * FROM users WHERE username = ? AND password = ?";
+
+PreparedStatement pstmt = connection.prepareStatement(query);
+
+pstmt.setString(1, username);
+pstmt.setString(2, password);
+
+ResultSet rs = pstmt.executeQuery();
+```
+
+### Explanation
+
+| Code | Meaning |
+|---|---|
+| `PreparedStatement` | Creates a parameterised SQL statement |
+| `?` | Represents a placeholder for user input |
+| `setString(1, username)` | Supplies the username as the first parameter |
+| `setString(2, password)` | Supplies the password as the second parameter |
+| `executeQuery()` | Executes the query and returns the result |
+
+The database treats the supplied values as data rather than SQL query instructions.
+
+**Important:** Real login systems should also store passwords using a suitable password-hashing algorithm such as Argon2id or bcrypt. They should not compare plaintext passwords directly.
+
+### B. OTHER PREVENTION TECHNIQUES
+
+**1. Input Validation**
+
+Validate input according to the expected format.
+
+Example: If an age field expects a number, validate that the supplied value is numeric and within the allowed range.
+
+**2. Prepared Statements**
+
+Use parameterised queries instead of joining user input into SQL strings.
+
+**3. Least Privilege**
+
+Give database accounts only the permissions they require.
+
+**4. Error Handling**
+
+Do not expose detailed database errors to users.
+
+**5. Secure Coding**
+
+Follow safe database programming practices.
+
+**6. Regular Updates**
+
+Keep application frameworks and database software updated.
+
+**7. Security Testing**
+
+Test applications regularly using authorised security tools.
+
+## 12. IMPACT OF SQL INJECTION
+
+SQL Injection can cause:
+
+1. Unauthorised access to sensitive information.
+2. Authentication bypass.
+3. Modification of database records.
+4. Deletion of important data.
+5. Loss of confidentiality.
+6. Financial and reputational damage.
+7. Compromise of application security.
+
+## 13. SQL INJECTION VS XSS
+
+| SQL Injection | Cross-Site Scripting (XSS) |
+|---|---|
+| Targets database queries | Targets the browser |
+| Can affect database confidentiality and integrity | Can cause attacker-controlled scripts to execute in a user's browser |
+| Prevention includes parameterised queries | Prevention includes output encoding and safe DOM handling |
+
+## 14. ADVANTAGES OF LEARNING SQL INJECTION
+
+1. Helps developers understand database security.
+2. Helps identify insecure SQL query construction.
+3. Improves secure coding practices.
+4. Helps security testers assess web applications.
+5. Helps protect sensitive database information.
+
+## 15. TROUBLESHOOTING
+
+### Problem 1: Docker command is not recognised
+
+**Reason:** Docker Desktop may not be installed correctly or CMD was opened before installation.
+
+**Solution:**
+1. Check Docker Desktop installation.
+2. Open Docker Desktop.
+3. Wait until its engine starts.
+4. Close and reopen CMD.
+5. Execute:
+
+```cmd
+docker --version
+```
+
+### Problem 2: Docker engine is not running
+
+**Solution:**
+1. Open Docker Desktop.
+2. Wait until the engine is ready.
+3. Retry the Docker command.
+
+### Problem 3: Container name already exists
+
+**Reason:** A previous Juice Shop container may still be running.
+
+Check:
+
+```cmd
+docker ps -a
+```
+
+If the previous lab container is still running, stop it:
+
+```cmd
+docker stop juice-shop
+```
+
+Then execute the start command again.
+
+### Problem 4: Port 3000 is already in use
+
+**Reason:** Another application is already using port 3000.
+
+You can use another local port:
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3001:3000 bkimminich/juice-shop
+```
+
+Then open:
+
+```text
+http://127.0.0.1:3001
+```
+
+### Problem 5: Juice Shop does not open
+
+Check whether the container is running:
+
+```cmd
+docker ps
+```
+
+Check its logs:
+
+```cmd
+docker logs juice-shop
+```
+
+If the container is not running, examine the error messages and resolve the issue before restarting it.
+
+## 16. PRECAUTIONS
+
+1. Perform testing only in an authorised environment.
+2. Use OWASP Juice Shop for the practical.
+3. Do not test public websites without permission.
+4. Do not access or modify real users' database information.
+5. Keep backup copies of important data.
+6. Use Prepared Statements in real applications.
+7. Do not expose database error details to users.
+8. Stop the local Juice Shop container after the practical.
+
+## 17. RESULT
+
+SQL Injection was studied and demonstrated using the local OWASP Juice Shop application. Different types of SQL Injection were understood, and secure coding techniques such as Prepared Statements were studied to prevent SQL Injection attacks.
+
+## 18. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is SQL?**
+
+Ans: SQL stands for Structured Query Language. It is used to communicate with relational databases.
+
+**Q2. What is SQL Injection?**
+
+Ans: SQL Injection is a vulnerability in which unsafe user input changes the structure or behaviour of an SQL query.
+
+**Q3. What is the full form of SQLi?**
+
+Ans: SQL Injection.
+
+**Q4. What is the main cause of SQL Injection?**
+
+Ans: Directly inserting untrusted user input into SQL queries without proper protection.
+
+**Q5. What is a database?**
+
+Ans: A database is an organised collection of information.
+
+**Q6. What is a table in a database?**
+
+Ans: A table stores data in rows and columns.
+
+**Q7. Name some SQL databases.**
+
+Ans: MySQL, PostgreSQL, Oracle, Microsoft SQL Server and SQLite.
+
+**Q8. What is in-band SQL Injection?**
+
+Ans: It uses the same communication channel to send input and receive results.
+
+**Q9. What is error-based SQL Injection?**
+
+Ans: It uses database error messages to obtain information about the database.
+
+**Q10. What is UNION-based SQL Injection?**
+
+Ans: It uses the SQL UNION operator to combine results from multiple queries.
+
+**Q11. What is blind SQL Injection?**
+
+Ans: It is SQL Injection where the application does not directly display database query results, so information is inferred from application behaviour.
+
+**Q12. What is Boolean-based SQL Injection?**
+
+Ans: It infers information by observing different application responses to true and false conditions.
+
+**Q13. What is time-based SQL Injection?**
+
+Ans: It infers information by observing response delays caused by database operations.
+
+**Q14. What is out-of-band SQL Injection?**
+
+Ans: It uses a separate communication channel to obtain information.
+
+**Q15. What is PreparedStatement in Java?**
+
+Ans: PreparedStatement is used to execute parameterised SQL queries safely.
+
+**Q16. What is the purpose of the question mark (?) in a PreparedStatement?**
+
+Ans: It represents a parameter placeholder in the SQL query.
+
+**Q17. What is input validation?**
+
+Ans: Input validation checks whether user-provided data follows the expected format and rules.
+
+**Q18. What is the principle of least privilege?**
+
+Ans: It means giving users and applications only the permissions they actually need.
+
+**Q19. What is the difference between SQL Injection and XSS?**
+
+Ans: SQL Injection targets database queries, while XSS targets the execution of scripts in a user's browser.
+
+**Q20. What is OWASP Juice Shop?**
+
+Ans: It is an intentionally vulnerable web application used for cybersecurity education and practice.
+
+**Q21. Can SQL Injection be prevented completely by blocking special characters?**
+
+Ans: No. Blocking characters alone is not a reliable defence. Parameterised queries are the primary protection.
+
+**Q22. Why should detailed database errors not be displayed to users?**
+
+Ans: They may reveal sensitive database or application information.
+
+**Q23. What is the impact of SQL Injection?**
+
+Ans: It may allow unauthorised access, data theft, data modification or deletion.
+
+**Q24. Which is the most important prevention technique?**
+
+Ans: Using Prepared Statements and parameterised queries.
+
+## 19. STOP THE JUICE SHOP APPLICATION
+
+After completing the practical, stop the local application.
+
+Execute:
+
+```cmd
+docker stop juice-shop
+```
+
+**Explanation:**
+- `docker` runs the Docker command-line tool.
+- `stop` stops a running container.
+- `juice-shop` specifies the container name.
+
+Because we used `--rm` when creating the container, Docker automatically removes it after stopping.
+
+Verify:
+
+```cmd
+docker ps
+```
+
+The Juice Shop container should no longer appear in the running container list.
+
+---
+
+# 20. QUICK REVISION BEFORE THE PRACTICAL EXAM
+
+| Topic | Remember |
+|---|---|
+| SQL | Structured Query Language |
+| SQLi | SQL Injection |
+| Main cause | Unsafe handling of user input |
+| In-band SQLi | Same channel for input and results |
+| Error-based SQLi | Uses database error messages |
+| UNION-based SQLi | Uses UNION to combine query results |
+| Blind SQLi | Infers information from application behaviour |
+| Boolean-based SQLi | Uses true/false response differences |
+| Time-based SQLi | Uses response delays |
+| Out-of-band SQLi | Uses a separate communication channel |
+| PreparedStatement | Parameterised SQL query |
+| `?` | Parameter placeholder |
+| Least privilege | Give only necessary permissions |
+| Juice Shop | Intentionally vulnerable training application |
+| XSS | Targets browser script execution |
+
+## MOST IMPORTANT COMMANDS TO REMEMBER
+
+**1. Check Docker version**
+
+```cmd
+docker --version
+```
+
+**2. Start Juice Shop**
+
+```cmd
+docker run --rm -d --name juice-shop -p 127.0.0.1:3000:3000 bkimminich/juice-shop
+```
+
+**3. Check running containers**
+
+```cmd
+docker ps
+```
+
+**4. Open Juice Shop**
+
+```text
+http://127.0.0.1:3000
+```
+
+**5. Open the Score Board**
+
+```text
+http://127.0.0.1:3000/#/score-board
+```
+
+**6. Check container logs**
+
+```cmd
+docker logs juice-shop
+```
+
+**7. Stop Juice Shop**
+
+```cmd
+docker stop juice-shop
+```
+
+**8. Verify that it stopped**
+
+```cmd
+docker ps
+```
+
+**END OF PRACTICAL 9**

@@ -1,0 +1,721 @@
+# PRACTICAL 12: DIGITAL SIGNATURES USING GPG
+
+## 1. AIM
+
+To generate digital signatures using GPG and verify the authenticity and integrity of files.
+
+## 2. OBJECTIVES
+
+1. Understand digital signatures.
+2. Understand public-key and private-key cryptography.
+3. Understand the role of hashing in digital signatures.
+4. Generate a GPG key pair.
+5. Digitally sign a file.
+6. Verify a digital signature.
+7. Understand how digital signatures detect file modification.
+
+## 3. INTRODUCTION TO GPG
+
+GPG stands for **GNU Privacy Guard**.
+
+It is an open-source cryptographic tool used for:
+
+- Digital signatures.
+- Encryption and decryption.
+- Key generation.
+- Key management.
+- Verification of signed files.
+
+GPG implements the OpenPGP standard.
+
+It is commonly used to verify software downloads, documents and messages.
+
+## 4. WHAT IS A DIGITAL SIGNATURE?
+
+A digital signature is a cryptographic method used to verify:
+
+1. **Authenticity:** Whether the signature was created using the corresponding private key.
+2. **Integrity:** Whether the signed data has been modified.
+3. **Signer association:** Whether the signature corresponds to a particular public key.
+
+A digital signature is created using the sender's private key and verified using the corresponding public key.
+
+**Important:** A digital signature is not the same as encryption. It does not hide the contents of a file.
+
+## 5. HOW A DIGITAL SIGNATURE WORKS
+
+### Signing process
+
+1. The sender selects a file.
+2. GPG calculates a cryptographic hash of the file.
+3. GPG creates a digital signature using the sender's private key.
+4. The signature is attached to the message or stored separately.
+
+### Verification process
+
+1. The receiver obtains the original file and signature.
+2. The receiver uses the sender's public key to verify the signature.
+3. GPG checks whether the signature matches the file.
+4. If the file has been modified, verification should fail.
+
+**Basic flow:**
+
+File → Hashing and Signing with Private Key → Digital Signature
+
+Digital Signature + Original File + Public Key → Verification
+
+## 6. PUBLIC KEY AND PRIVATE KEY
+
+### Public Key
+
+- Can be shared with other people.
+- Used to verify digital signatures.
+- Can also be used to encrypt data in supported public-key encryption workflows.
+
+### Private Key
+
+- Must be kept secret.
+- Used to create digital signatures.
+- Must be protected using a strong passphrase and secure storage.
+
+The public key and private key are mathematically related.
+
+## 7. WHAT IS HASHING?
+
+Hashing converts input data into a fixed-length output called a hash or message digest.
+
+Examples:
+
+- SHA-256
+- SHA-384
+- SHA-512
+
+Important properties:
+
+1. The same input produces the same hash using the same algorithm.
+2. A small change in input normally produces a very different hash.
+3. Hashing is designed to be one-way.
+4. Hashing is not encryption and does not use a decryption key.
+
+Hashing helps digital signatures detect file modification.
+
+## 8. REQUIREMENTS
+
+### Hardware
+
+- Windows computer.
+- Internet connection.
+
+### Software
+
+- Gpg4win.
+- Windows Command Prompt.
+- Notepad.
+
+### Official download link
+
+Gpg4win: https://www.gpg4win.org/
+
+Gpg4win provides GPG tools for Windows.
+
+## 9. INSTALLATION OF GPG
+
+### Step 1: Open the official website
+
+Visit:
+
+https://www.gpg4win.org/
+
+### Step 2: Download Gpg4win
+
+Click the download option and download the Windows installer.
+
+### Step 3: Install Gpg4win
+
+1. Open the downloaded installer.
+2. Follow the installation instructions.
+3. Keep the GnuPG component selected.
+4. Complete the installation.
+
+### Step 4: Open a NEW Command Prompt
+
+Press:
+
+`Windows + R`
+
+Type:
+
+`cmd`
+
+Press Enter.
+
+### Step 5: Check GPG installation
+
+Command:
+
+```cmd
+gpg --version
+```
+
+Explanation:
+
+- `gpg` runs the GNU Privacy Guard program.
+- `--version` displays the installed GPG version.
+
+Expected result:
+
+GPG version information should appear.
+
+If Windows says that `gpg` is not recognised:
+
+1. Check whether Gpg4win was installed successfully.
+2. Check the installation directory.
+3. Add the GPG executable directory to PATH if necessary.
+4. Open a new Command Prompt and try again.
+
+## 10. CREATE A PRACTICAL FOLDER
+
+Open Windows Command Prompt.
+
+### Step 1: Create a folder
+
+Command:
+
+```cmd
+mkdir C:\GPG-Lab
+```
+
+Explanation:
+
+- `mkdir` means make directory.
+- It creates a folder named `GPG-Lab` on the C drive.
+
+### Step 2: Move into the folder
+
+Command:
+
+```cmd
+cd /d C:\GPG-Lab
+```
+
+Explanation:
+
+- `cd` changes the current directory.
+- `/d` allows CMD to change both the drive and directory.
+- `C:\GPG-Lab` is the destination folder.
+
+### Step 3: Create a sample file
+
+Command:
+
+```cmd
+notepad message.txt
+```
+
+Enter the following text:
+
+```text
+This is my original document.
+This file is created for the GPG digital signature practical.
+```
+
+Save and close Notepad.
+
+This is the original file that we will digitally sign.
+
+## 11. GENERATE A GPG KEY PAIR
+
+Execute:
+
+```cmd
+gpg --full-generate-key
+```
+
+Explanation:
+
+- `gpg` runs GPG.
+- `--full-generate-key` starts the detailed key-generation process.
+
+GPG will ask several questions.
+
+### Step 1: Select key type
+
+Choose:
+
+`RSA and RSA`
+
+Enter the option number corresponding to RSA and RSA in your version of GPG.
+
+This creates an RSA key pair suitable for signing and encryption.
+
+### Step 2: Select key size
+
+Enter:
+
+```text
+3072
+```
+
+This specifies a 3072-bit RSA key.
+
+### Step 3: Select key validity
+
+GPG asks:
+
+`Key is valid for?`
+
+Enter:
+
+```text
+1y
+```
+
+This means the key is valid for one year.
+
+Alternatively, enter `0` if you want no expiration.
+
+Confirm the selection when GPG asks whether the validity period is correct.
+
+### Step 4: Enter user information
+
+GPG asks for:
+
+**Real name:** Enter your name or a lab identity.
+
+**Email address:** Enter an email address you control, if required.
+
+**Comment:** Optional. You can leave it blank.
+
+### Step 5: Confirm the identity
+
+GPG displays:
+
+```text
+Change (N)ame, (C)omment, (E)mail or (O)kay/(Q)uit?
+```
+
+Enter:
+
+```text
+O
+```
+
+**Important:** Enter the letter O for Okay, not the number zero.
+
+### Step 6: Set a passphrase
+
+GPG asks you to create a passphrase to protect the private key.
+
+1. Enter a strong passphrase.
+2. Confirm the passphrase.
+3. Keep the passphrase private.
+
+The key-generation process may take some time.
+
+After successful generation, GPG creates a public key and a corresponding private key.
+
+## 12. VIEW THE GENERATED KEYS
+
+### List public keys
+
+Command:
+
+```cmd
+gpg --list-keys
+```
+
+Explanation:
+
+Displays the public keys available in the GPG keyring.
+
+### List private keys
+
+Command:
+
+```cmd
+gpg --list-secret-keys
+```
+
+Explanation:
+
+Displays the secret/private keys available in the GPG keyring.
+
+You should see the key identity you created.
+
+**Important:** Never share your private key or its passphrase.
+
+## 13. CREATE A DIGITAL SIGNATURE
+
+Make sure you are inside:
+
+```text
+C:\GPG-Lab
+```
+
+Execute:
+
+```cmd
+gpg --armor --detach-sign message.txt
+```
+
+Explanation:
+
+| Command/Option | Meaning |
+|---|---|
+| `gpg` | Runs GPG |
+| `--armor` | Creates an ASCII-armoured signature |
+| `--detach-sign` | Creates a separate signature file |
+| `message.txt` | Specifies the file to be signed |
+
+GPG may ask for your private-key passphrase.
+
+Enter the passphrase.
+
+### Result
+
+A new file will be created:
+
+```text
+message.txt.asc
+```
+
+This file contains the digital signature.
+
+The original `message.txt` remains unchanged.
+
+### Understand the output
+
+- `message.txt` = Original document.
+- `message.txt.asc` = Detached digital signature.
+
+The signature file is separate from the original document.
+
+## 14. VERIFY THE DIGITAL SIGNATURE
+
+Execute:
+
+```cmd
+gpg --verify message.txt.asc message.txt
+```
+
+Explanation:
+
+| Command/Option | Meaning |
+|---|---|
+| `gpg` | Runs GPG |
+| `--verify` | Verifies a digital signature |
+| `message.txt.asc` | Specifies the detached signature |
+| `message.txt` | Specifies the original file |
+
+### Expected result
+
+GPG should report something similar to:
+
+```text
+gpg: Good signature from "Your Name <your@email.com>"
+```
+
+This means:
+
+1. The signature is valid for the supplied file.
+2. The signature corresponds to the public key used for verification.
+3. The file content matches what was signed.
+
+**Important:** A Good signature does not automatically prove the real-world identity of the signer. You must independently verify the public-key fingerprint or obtain the public key through a trusted channel.
+
+## 15. MODIFY THE ORIGINAL FILE
+
+Now we will check whether GPG detects file modification.
+
+### Step 1: Open the original file
+
+Command:
+
+```cmd
+notepad message.txt
+```
+
+### Step 2: Modify the file
+
+Add another line:
+
+```text
+This file has been modified for testing.
+```
+
+### Step 3: Save and close Notepad
+
+### Step 4: Verify the signature again
+
+Command:
+
+```cmd
+gpg --verify message.txt.asc message.txt
+```
+
+### Expected result
+
+GPG should report a bad signature or verification failure.
+
+For example:
+
+```text
+gpg: BAD signature from "Your Name <your@email.com>"
+```
+
+### Why does this happen?
+
+1. The original file was signed.
+2. The signature was created for the original content.
+3. The file was modified after signing.
+4. GPG checks the modified file against the old signature.
+5. The verification fails.
+
+This demonstrates the integrity-checking property of digital signatures.
+
+**Important:** Do not create a new signature before performing this test. Otherwise, you will be signing the modified content instead.
+
+## 16. EXPORT THE PUBLIC KEY
+
+A public key can be shared with another person so that they can verify your signatures.
+
+Use:
+
+```cmd
+gpg --output public-key.asc --armor --export your@email.com
+```
+
+Replace `your@email.com` with the email address associated with your GPG key.
+
+Explanation:
+
+| Command/Option | Meaning |
+|---|---|
+| `--output public-key.asc` | Saves the exported key into this file |
+| `--armor` | Uses readable ASCII-armoured format |
+| `--export` | Exports the public key |
+| `your@email.com` | Identifies the key to export |
+
+A file named `public-key.asc` should be created.
+
+**Important:** Export only your public key. Never export or share your private key for this practical.
+
+## 17. IMPORT A PUBLIC KEY
+
+If another person shares their public-key file with you, you can import it.
+
+Command:
+
+```cmd
+gpg --import public-key.asc
+```
+
+Explanation:
+
+- `--import` imports a public key into your GPG keyring.
+- `public-key.asc` is the file containing the exported public key.
+
+After importing, list the available keys:
+
+```cmd
+gpg --list-keys
+```
+
+You can then use the imported public key to verify signatures made by the corresponding private key.
+
+Always verify the fingerprint of an imported key through a trusted independent channel.
+
+## 18. FILES CREATED DURING THE PRACTICAL
+
+| File | Purpose |
+|---|---|
+| `message.txt` | Original document |
+| `message.txt.asc` | Detached digital signature |
+| `public-key.asc` | Exported public key |
+
+The private key is stored in the GPG keyring and must be protected.
+
+## 19. DIGITAL SIGNATURE VS ENCRYPTION
+
+### Digital Signature
+
+- Provides authenticity and integrity verification.
+- Created using the sender's private key.
+- Verified using the corresponding public key.
+- Does not hide the file contents.
+
+### Encryption
+
+- Provides confidentiality.
+- Converts readable data into ciphertext.
+- Requires the appropriate key or keys for decryption.
+
+**Important exam point:**
+
+In this practical, we use hashing and digital signing. We do not encrypt the original message.
+
+## 20. ADVANTAGES OF DIGITAL SIGNATURES
+
+1. Helps verify file integrity.
+2. Helps verify that a signature corresponds to a particular key.
+3. Helps detect unauthorised modification.
+4. Supports secure document exchange.
+5. Useful for software authenticity verification.
+6. Reduces the risk of undetected document tampering.
+
+## 21. APPLICATIONS OF GPG
+
+1. Signing software releases.
+2. Verifying downloaded files.
+3. Signing digital documents.
+4. Secure email workflows.
+5. Verifying messages.
+6. Protecting the authenticity and integrity of exchanged information.
+
+## 22. PRECAUTIONS
+
+1. Never share your private key.
+2. Use a strong passphrase.
+3. Keep a secure backup of important keys.
+4. Share public keys through trusted channels.
+5. Verify public-key fingerprints independently.
+6. Do not assume a Good signature proves someone's real-world identity.
+7. Do not modify the original file after signing if you expect the signature to remain valid.
+8. Do not delete your GPG keyring during the practical.
+
+## 23. RESULT
+
+A GPG key pair was generated. A sample file was digitally signed using the private key and verified using the corresponding public key. After modifying the original file, signature verification failed, demonstrating the integrity-checking property of digital signatures.
+
+## 24. VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is GPG?**
+
+Ans: GPG stands for GNU Privacy Guard. It is an open-source cryptographic tool used for encryption, decryption, digital signatures and key management.
+
+**Q2. What is the full form of GPG?**
+
+Ans: GNU Privacy Guard.
+
+**Q3. What is a digital signature?**
+
+Ans: A digital signature is a cryptographic method used to verify the authenticity and integrity of digital information.
+
+**Q4. What are the two keys used in digital signatures?**
+
+Ans: Public key and private key.
+
+**Q5. Which key is used to create a digital signature?**
+
+Ans: The sender's private key.
+
+**Q6. Which key is used to verify a digital signature?**
+
+Ans: The corresponding public key.
+
+**Q7. What is hashing?**
+
+Ans: Hashing converts input data into a fixed-length message digest.
+
+**Q8. Name some hashing algorithms.**
+
+Ans: SHA-256, SHA-384 and SHA-512.
+
+**Q9. What is the purpose of hashing in digital signatures?**
+
+Ans: Hashing produces a message digest that helps detect changes to the signed data.
+
+**Q10. Is hashing encryption?**
+
+Ans: No. Hashing is a one-way operation and is not encryption.
+
+**Q11. Does a digital signature encrypt a file?**
+
+Ans: No. A digital signature provides authenticity and integrity verification, not confidentiality.
+
+**Q12. What is a private key?**
+
+Ans: A private key is a secret cryptographic key used to create digital signatures.
+
+**Q13. What is a public key?**
+
+Ans: A public key can be shared and is used to verify digital signatures.
+
+**Q14. What is Gpg4win?**
+
+Ans: Gpg4win is a software distribution that provides GPG tools for Windows.
+
+**Q15. What is the purpose of --full-generate-key?**
+
+Ans: It starts the detailed GPG key-generation process.
+
+**Q16. What is the purpose of --list-keys?**
+
+Ans: It displays the available public keys.
+
+**Q17. What is the purpose of --list-secret-keys?**
+
+Ans: It displays the available private keys.
+
+**Q18. What is a detached signature?**
+
+Ans: A detached signature is stored separately from the original file.
+
+**Q19. What is the purpose of --verify?**
+
+Ans: It checks whether a digital signature is valid for the supplied file.
+
+**Q20. What does Good signature mean?**
+
+Ans: It means the signature matches the supplied file and corresponds to the public key used for verification.
+
+**Q21. What happens if the signed file is modified?**
+
+Ans: Signature verification should fail because the file content no longer matches the original signature.
+
+**Q22. What is the purpose of --armor?**
+
+Ans: It creates an ASCII-armoured representation of the signature or key.
+
+**Q23. Can a public key be shared?**
+
+Ans: Yes. Public keys are intended to be shared.
+
+**Q24. Can a private key be shared?**
+
+Ans: No. The private key must remain secret.
+
+**Q25. Does a Good signature prove the identity of a person?**
+
+Ans: Not by itself. The public key's identity and fingerprint must be verified through a trusted channel.
+
+**Q26. What is the difference between encryption and digital signatures?**
+
+Ans: Encryption provides confidentiality, while digital signatures provide authenticity and integrity verification.
+
+## 25. QUICK REVISION BEFORE THE EXAM
+
+| Command | Purpose |
+|---|---|
+| `gpg --version` | Check GPG installation |
+| `mkdir C:\GPG-Lab` | Create practical folder |
+| `cd /d C:\GPG-Lab` | Enter practical folder |
+| `gpg --full-generate-key` | Generate key pair |
+| `gpg --list-keys` | List public keys |
+| `gpg --list-secret-keys` | List private keys |
+| `gpg --armor --detach-sign message.txt` | Create detached signature |
+| `gpg --verify message.txt.asc message.txt` | Verify signature |
+| `gpg --output public-key.asc --armor --export your@email.com` | Export public key |
+| `gpg --import public-key.asc` | Import public key |
+
+**Remember these five points:**
+
+1. Private key = Signing.
+2. Public key = Verification.
+3. Hashing = Detects changes in content.
+4. Digital signature = Authenticity and integrity.
+5. Encryption = Confidentiality.
+
+---
+
+END OF PRACTICAL 12

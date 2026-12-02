@@ -1,0 +1,661 @@
+# PRACTICAL 5: FIREWALL CONFIGURATION – BLOCKING INCOMING TRAFFIC
+
+---
+
+## 1. AIM
+
+To configure Windows Defender Firewall to block incoming network traffic on a specific TCP port and understand how firewall rules protect a computer from unauthorised network access.
+
+## 2. INTRODUCTION
+
+A firewall is a network security system that monitors and controls incoming and outgoing network traffic based on predefined security rules.
+
+It acts as a protective barrier between a trusted system or network and untrusted networks.
+
+A firewall decides whether network traffic should be:
+- Allowed
+- Blocked
+
+Example:
+
+Suppose a computer is running a service on TCP port 8080.
+
+If an administrator creates a firewall rule to block incoming TCP traffic on port 8080, other computers may be prevented from connecting to that service through that port.
+
+## 3. WHAT IS WINDOWS DEFENDER FIREWALL?
+
+Windows Defender Firewall is a built-in security feature in Microsoft Windows.
+
+It monitors network traffic and applies rules to control connections.
+
+### Main functions
+
+1. Blocks unauthorised incoming connections.
+2. Controls outgoing network traffic.
+3. Helps protect computers from network-based attacks.
+4. Allows administrators to define custom rules.
+5. Supports different network profiles.
+
+## 4. TYPES OF FIREWALL
+
+### 1. Packet-filtering firewall
+
+Examines packet information such as:
+- Source IP address
+- Destination IP address
+- Port number
+- Protocol
+
+It decides whether to allow or block packets.
+
+### 2. Stateful firewall
+
+Tracks the state of network connections.
+
+It makes filtering decisions using connection information.
+
+### 3. Application-level firewall
+
+Inspects application-level traffic and can apply rules based on application behaviour or content.
+
+### 4. Next-generation firewall (NGFW)
+
+Provides advanced security features such as:
+- Application awareness
+- Intrusion prevention
+- Deep packet inspection
+- Threat intelligence integration
+
+## 5. TYPES OF FIREWALL RULES
+
+### 1. Inbound rule
+
+Controls network connections coming into the computer.
+
+Example: Blocking incoming TCP traffic on port 8080.
+
+### 2. Outbound rule
+
+Controls network connections leaving the computer.
+
+Example: Blocking a particular application from sending network traffic.
+
+### 3. Connection security rule
+
+Controls connection security using IPsec policies.
+
+## 6. FIREWALL PROFILES IN WINDOWS
+
+Windows Defender Firewall has three main network profiles.
+
+1. **Domain Profile:** Used when the computer is connected to an organisation's domain network.
+2. **Private Profile:** Used for trusted networks such as a home network.
+3. **Public Profile:** Used for untrusted networks such as public Wi-Fi.
+
+Different firewall rules can apply to different profiles.
+
+## 7. HOW A FIREWALL WORKS
+
+Step 1: A computer receives a network packet.
+
+Step 2: The firewall examines the packet and connection information.
+
+Step 3: It checks the applicable firewall rules.
+
+Step 4: If an applicable rule allows the traffic, the connection may proceed.
+
+Step 5: If an applicable rule blocks the traffic, the connection is denied.
+
+### Working flow
+
+Incoming Network Traffic → Windows Defender Firewall → Check Firewall Rules → Allow or Block Decision → Connection Proceeds / Traffic Denied
+
+## 8. REAL-WORLD APPLICATIONS
+
+1. Organisations block unnecessary network ports.
+2. Administrators protect internal servers.
+3. Companies restrict access to sensitive services.
+4. Home users prevent unwanted incoming connections.
+5. Security teams apply network access policies.
+6. IT administrators control access to remote services.
+
+## 9. REQUIREMENTS AND INSTALLATION
+
+### Operating system
+- Windows 10 or Windows 11
+
+### Required software
+- Windows Defender Firewall
+- Windows PowerShell
+- Windows Defender Firewall with Advanced Security
+
+### Privileges
+Administrator privileges are required to create or remove system firewall rules.
+
+### Official documentation links
+
+1. Microsoft Windows Firewall documentation:  
+   https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/
+
+2. New-NetFirewallRule command documentation:  
+   https://learn.microsoft.com/en-us/powershell/module/netsecurity/new-netfirewallrule
+
+3. Get-NetFirewallRule command documentation:  
+   https://learn.microsoft.com/en-us/powershell/module/netsecurity/get-netfirewallrule
+
+**Installation note:** Windows Defender Firewall and PowerShell are built into Windows. No separate installation is required.
+
+## 10. PRACTICAL EXECUTION USING POWERSHELL
+
+We will create a firewall rule that blocks incoming TCP traffic on port 8080.
+
+**Important:** This is a demonstration on your own computer.
+
+### STEP 1: OPEN POWERSHELL AS ADMINISTRATOR
+
+1. Open the Windows Start menu.
+2. Search for PowerShell.
+3. Right-click Windows PowerShell.
+4. Select Run as administrator.
+
+Why administrator?
+
+Changing system firewall configuration requires administrative privileges.
+
+### STEP 2: CHECK FIREWALL STATUS
+
+Execute:
+
+```powershell
+Get-NetFirewallProfile
+```
+
+Explanation:
+
+`Get-NetFirewallProfile` displays the Windows Firewall profiles and their current configuration.
+
+It displays information such as:
+- Profile name
+- Enabled status
+- Default inbound action
+- Default outbound action
+
+### STEP 3: CREATE AN INBOUND BLOCK RULE
+
+Execute:
+
+```powershell
+New-NetFirewallRule -DisplayName "Block-Port-8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block
+```
+
+Detailed command explanation:
+
+- `New-NetFirewallRule`: Creates a new Windows Defender Firewall rule.
+- `-DisplayName "Block-Port-8080"`: Sets the name of the firewall rule.
+- `-Direction Inbound`: Specifies that the rule applies to incoming network traffic.
+- `-Protocol TCP`: Specifies that the rule applies to TCP traffic.
+- `-LocalPort 8080`: Specifies the local destination port 8080 on this computer.
+- `-Action Block`: Specifies that matching traffic must be blocked.
+
+**Purpose:** Blocks matching incoming TCP traffic directed to local port 8080.
+
+### STEP 4: VERIFY THE FIREWALL RULE
+
+Execute:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+Explanation:
+
+- `Get-NetFirewallRule`: Retrieves firewall rules.
+- `-DisplayName`: Selects the rule by its display name.
+
+Expected output should show:
+- DisplayName: Block-Port-8080
+- Direction: Inbound
+- Action: Block
+- Enabled: True
+
+### STEP 5: CHECK THE PORT CONFIGURATION
+
+Execute:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080" | Get-NetFirewallPortFilter
+```
+
+Explanation:
+
+The pipe symbol `|` passes the firewall rule to the next command.
+
+`Get-NetFirewallPortFilter` displays the port and protocol conditions associated with the rule.
+
+Expected information:
+- Protocol: TCP
+- LocalPort: 8080
+
+### STEP 6: CHECK WHETHER A SERVICE IS LISTENING
+
+Execute:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8080 -State Listen
+```
+
+Explanation:
+
+- `Get-NetTCPConnection`: Displays TCP connection information.
+- `-LocalPort 8080`: Filters for local port 8080.
+- `-State Listen`: Shows TCP sockets that are waiting for incoming connections.
+
+Important:
+
+If nothing is returned, there may be no service listening on port 8080.
+
+A firewall rule can exist even when no application is using that port.
+
+### STEP 7: FIND THE COMPUTER'S IP ADDRESS
+
+Execute:
+
+```cmd
+ipconfig
+```
+
+Find the IPv4 Address of the active network adapter.
+
+Example:
+
+```text
+IPv4 Address . . . . . . . . . . : 192.168.1.10
+```
+
+This is only an example. Use your actual IP address.
+
+### STEP 8: TEST FROM ANOTHER AUTHORISED COMPUTER
+
+On a separate authorised computer, open PowerShell and execute:
+
+```powershell
+Test-NetConnection 192.168.1.10 -Port 8080
+```
+
+Replace `192.168.1.10` with the actual IP address of your lab computer.
+
+Explanation:
+
+- `Test-NetConnection`: Tests network connectivity.
+- `192.168.1.10`: The computer being tested.
+- `-Port 8080`: Tests TCP port 8080.
+
+If a service is listening and the firewall is blocking the connection, `TcpTestSucceeded` should normally be `False`.
+
+Important:
+
+`False` does not by itself prove the firewall blocked the traffic. The application may not be listening, the target IP may be incorrect, or another network device may be blocking the connection.
+
+### STEP 9: REMOVE THE TEST FIREWALL RULE
+
+After completing the practical, execute:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+Explanation:
+
+- `Remove-NetFirewallRule`: Deletes the specified firewall rule.
+- `-DisplayName`: Identifies the rule to remove.
+
+Purpose:
+
+Restores the firewall configuration by removing our demonstration rule.
+
+### STEP 10: VERIFY RULE REMOVAL
+
+Execute:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+If the rule has been removed, PowerShell will report that it cannot find a matching rule.
+
+## 11. PRACTICAL EXECUTION USING GUI
+
+The same practical can be performed using the Windows graphical interface.
+
+### STEP 1
+
+Press:
+
+```text
+Windows + R
+```
+
+### STEP 2
+
+Type:
+
+```text
+wf.msc
+```
+
+Press Enter.
+
+Explanation:
+
+`wf.msc` opens Windows Defender Firewall with Advanced Security.
+
+### STEP 3
+
+Click **Inbound Rules**.
+
+### STEP 4
+
+Click **New Rule** on the right-hand side.
+
+### STEP 5
+
+Select **Port**.
+
+Click Next.
+
+### STEP 6
+
+Select **TCP**.
+
+Select **Specific local ports**.
+
+Enter:
+
+```text
+8080
+```
+
+Click Next.
+
+### STEP 7
+
+Select:
+
+**Block the connection**
+
+Click Next.
+
+### STEP 8
+
+Select the appropriate profiles:
+- Domain
+- Private
+- Public
+
+For a lab demonstration, select the profile matching the test network.
+
+### STEP 9
+
+Enter the rule name:
+
+```text
+Block-Port-8080
+```
+
+Click Finish.
+
+### STEP 10
+
+Verify that the rule appears in the Inbound Rules list.
+
+### STEP 11
+
+After the practical, right-click the test rule and select Delete if you want to restore the original configuration.
+
+## 12. IMPORTANT FIREWALL COMMANDS
+
+Display firewall profiles:
+
+```powershell
+Get-NetFirewallProfile
+```
+
+Create inbound block rule:
+
+```powershell
+New-NetFirewallRule -DisplayName "Block-Port-8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block
+```
+
+Display firewall rule:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+Display port filter:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080" | Get-NetFirewallPortFilter
+```
+
+Check TCP listener:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8080 -State Listen
+```
+
+Test remote connectivity:
+
+```powershell
+Test-NetConnection <TARGET-IP> -Port 8080
+```
+
+Remove firewall rule:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+## 13. COMMON ERRORS AND SOLUTIONS
+
+### ERROR 1: Access is denied
+
+Reason:
+
+PowerShell is not running with administrator privileges.
+
+Solution:
+
+Close PowerShell and reopen it using Run as administrator.
+
+### ERROR 2: A firewall rule already exists
+
+Reason:
+
+The same demonstration rule may have been created earlier.
+
+Solution:
+
+Check the existing rule:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+Remove the old test rule if appropriate, then create it again.
+
+### ERROR 3: No TCP connection found
+
+Reason:
+
+No application may be listening on port 8080.
+
+Solution:
+
+Understand that the firewall rule can still be configured correctly. A listener is needed for a meaningful connection test.
+
+### ERROR 4: TcpTestSucceeded is False
+
+Possible reasons:
+- Firewall blocked the traffic.
+- No application is listening.
+- Wrong target IP.
+- Another firewall or router blocked traffic.
+- Network connectivity problem.
+
+Solution:
+
+Check the listener, target IP, firewall rule and network connection.
+
+### ERROR 5: Firewall rule is not found
+
+Reason:
+
+The rule may have been removed or created with a different name.
+
+Solution:
+
+List rules and check their display names:
+
+```powershell
+Get-NetFirewallRule
+```
+
+## 14. PRECAUTIONS
+
+1. Create rules only on systems you administer.
+2. Verify the port and protocol before creating a rule.
+3. Avoid disabling Windows Firewall completely.
+4. Do not block ports required by important system services.
+5. Use administrator privileges carefully.
+6. Record the firewall rule name.
+7. Remove temporary demonstration rules after testing.
+8. Test connectivity only between authorised systems.
+
+## 15. RESULT
+
+A Windows Defender Firewall inbound rule was configured to block incoming TCP traffic on port 8080. The rule was verified using PowerShell and the Windows Firewall management interface.
+
+Note:
+
+Write that the connection was successfully blocked only after verifying it using a suitable test service and an authorised separate computer.
+
+## 16. IMPORTANT VIVA QUESTIONS AND ANSWERS
+
+**Q1. What is a firewall?**
+
+Ans: A firewall is a security system that monitors and controls incoming and outgoing network traffic according to predefined rules.
+
+**Q2. What is Windows Defender Firewall?**
+
+Ans: It is a built-in Windows security feature that controls network connections.
+
+**Q3. What is an inbound rule?**
+
+Ans: An inbound rule controls network traffic coming into a computer.
+
+**Q4. What is an outbound rule?**
+
+Ans: An outbound rule controls network traffic leaving a computer.
+
+**Q5. What is the purpose of a firewall?**
+
+Ans: To prevent unauthorised network access and control communication.
+
+**Q6. What is TCP?**
+
+Ans: Transmission Control Protocol. It is a connection-oriented transport protocol that provides reliable and ordered data delivery.
+
+**Q7. What is port 8080?**
+
+Ans: Port 8080 is commonly used as an alternative HTTP or web application port.
+
+**Q8. What does Action Block mean?**
+
+Ans: It instructs Windows Firewall to block traffic matching the rule.
+
+**Q9. What is PowerShell?**
+
+Ans: PowerShell is a command-line shell and scripting environment used to administer Windows systems.
+
+**Q10. What is wf.msc?**
+
+Ans: It opens Windows Defender Firewall with Advanced Security.
+
+**Q11. What is the difference between inbound and outbound traffic?**
+
+Ans: Inbound traffic comes into the computer. Outbound traffic leaves the computer.
+
+**Q12. What is a firewall profile?**
+
+Ans: A profile is a set of firewall configuration settings for a particular network type, such as Domain, Private or Public.
+
+**Q13. What does New-NetFirewallRule do?**
+
+Ans: It creates a new Windows Firewall rule.
+
+**Q14. What does Get-NetFirewallRule do?**
+
+Ans: It retrieves existing Windows Firewall rules.
+
+**Q15. What does Remove-NetFirewallRule do?**
+
+Ans: It deletes specified Windows Firewall rules.
+
+**Q16. Does a firewall stop every cyberattack?**
+
+Ans: No. A firewall is one security layer and must be combined with other security controls.
+
+**Q17. What is a stateful firewall?**
+
+Ans: A stateful firewall tracks active network connections and uses their state when making filtering decisions.
+
+**Q18. Can a firewall block a specific port?**
+
+Ans: Yes. A firewall rule can block traffic matching a specified port and protocol.
+
+**Q19. What is the difference between hardware and software firewalls?**
+
+Ans: A hardware firewall is a dedicated network security device or appliance. A software firewall runs on an individual computer or server.
+
+**Q20. Why should we remove temporary firewall rules?**
+
+Ans: To avoid leaving unnecessary restrictions that may interfere with future network communication.
+
+## 17. QUICK REVISION
+
+Firewall: Controls incoming and outgoing network traffic.
+
+Inbound: Traffic entering the computer.
+
+Outbound: Traffic leaving the computer.
+
+Port: A logical communication endpoint.
+
+TCP: Connection-oriented transport protocol.
+
+Main practical command:
+
+```powershell
+New-NetFirewallRule -DisplayName "Block-Port-8080" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Block
+```
+
+Verify:
+
+```powershell
+Get-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+Remove:
+
+```powershell
+Remove-NetFirewallRule -DisplayName "Block-Port-8080"
+```
+
+GUI:
+
+Windows + R → wf.msc → Inbound Rules → New Rule → Port → TCP → 8080 → Block the connection.
+
+---
+
+**END OF PRACTICAL 5**
